@@ -90,8 +90,18 @@
     var db = DB_NAME;
     return {
       init: async function () {
-        await plugin.createConnection({ database: db, version: 1, encrypted: false, mode: 'no-encryption', readonly: false });
-        await plugin.open({ database: db, readonly: false });
+        try {
+          await plugin.createConnection({ database: db, version: 1, encrypted: false, mode: 'no-encryption', readonly: false });
+        } catch (e) {
+          var createMsg = String((e && e.message) || e);
+          if (!/already exists/i.test(createMsg)) throw e;
+        }
+        try {
+          await plugin.open({ database: db, readonly: false });
+        } catch (e) {
+          var openMsg = String((e && e.message) || e);
+          if (!/already open/i.test(openMsg)) throw e;
+        }
         await plugin.execute({ database: db, statements: SCHEMA_SQL, transaction: true, readonly: false });
       },
       all: async function (table) {
