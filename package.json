@@ -1,0 +1,21 @@
+{
+  "name": "thela-khata",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thela Khata - offline billing and accounts app for cart sellers",
+  "scripts": {
+    "sync": "cap sync android",
+    "build:debug": "cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-community/sqlite": "^9.0.0",
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

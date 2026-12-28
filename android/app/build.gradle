@@ -1,0 +1,86 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+// App version: versionName comes from package.json ("version") unless -PversionName=... is passed.
+// versionCode is passed by the GitHub release workflow (-PversionCode=...) so every upload to
+// Play Store has a higher number. For local test builds it defaults to 1.
+def appPkg = new groovy.json.JsonSlurper().parseText(rootProject.file('../package.json').text)
+def appVersionName = project.hasProperty('versionName') ? project.property('versionName').toString() : appPkg.version.toString()
+def appVersionCode = project.hasProperty('versionCode') ? project.property('versionCode').toString().toInteger() : 1
+
+// Release signing. Passwords and the keystore are NEVER kept in the repository.
+// 1) GitHub Actions: KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD are passed as environment variables.
+// 2) Local signed build: put them in ../keystore.properties (ignored by git).
+def keyPropsFile = rootProject.file('../keystore.properties')
+def keyProps = new Properties()
+if (keyPropsFile.exists()) {
+    keyPropsFile.withInputStream { keyProps.load(it) }
+}
+def releaseStoreFile = System.getenv('KEYSTORE_FILE') ?: keyProps['storeFile']
+def hasReleaseKeystore = releaseStoreFile ? rootProject.file(releaseStoreFile).exists() : false
+def hasReleaseSigning = hasReleaseKeystore && (System.getenv('KEYSTORE_PASSWORD') || keyProps['storePassword'])
+
+android {
+    namespace = "com.thelakhata.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.thelakhata.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode appVersionCode
+        versionName appVersionName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (hasReleaseKeystore) {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword System.getenv('KEYSTORE_PASSWORD') ?: keyProps['storePassword']
+                keyAlias System.getenv('KEY_ALIAS') ?: keyProps['keyAlias']
+                keyPassword System.getenv('KEY_PASSWORD') ?: keyProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
