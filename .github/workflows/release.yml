@@ -76,16 +76,15 @@ jobs:
           echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "Building $VERSION_NAME ($VERSION_CODE)"
 
-      - name: Check that release secrets are set
+      - name: Check that signing secrets are set
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           missing=0
-          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD PLAY_SERVICE_ACCOUNT_JSON; do
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!name}" ]; then echo "::error::GitHub secret $name is missing. See docs/PLAY_STORE.md."; missing=1; fi
           done
           exit $missing
@@ -123,6 +122,12 @@ jobs:
         run: |
           mkdir -p release-notes
           printf "Bug fixes and improvements.\n" > "release-notes/${{ steps.ver.outputs.code }}.txt"
+
+      - name: Check that the Play service account secret is set
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then echo "::error::GitHub secret PLAY_SERVICE_ACCOUNT_JSON is missing. The .aab is in Artifacts; upload it by hand or add the secret. See docs/PLAY_STORE.md."; exit 1; fi
 
       - name: Upload to Google Play
         uses: r0adkll/upload-google-play@v1.1.5
