@@ -1,7 +1,7 @@
-name: Release to Play Store
+name: Release APK
 
-# Every push to main that changes the app builds a signed Android App Bundle (.aab)
-# and uploads it to Google Play. Users then get the update from the Play Store.
+# Every push to main that changes the app builds a signed Android APK and
+# attaches it to a GitHub Release. Users download the APK from the Releases page.
 # Documentation-only changes (README, docs/, PRIVACY.md) do not trigger a release.
 on:
   push:
@@ -15,21 +15,12 @@ on:
       - 'CLAUDE.md'
       - 'PROMPT.md'
   workflow_dispatch:
-    inputs:
-      track:
-        description: 'Play track (internal, alpha, beta, production)'
-        required: false
-        default: ''
-      status:
-        description: 'Release status (completed, draft, inProgress)'
-        required: false
-        default: 'completed'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: play-release
+  group: apk-release
   cancel-in-progress: false
 
 jobs:
@@ -70,7 +61,7 @@ jobs:
         id: ver
         run: |
           VERSION_NAME=$(node -p "require('./package.json').version")
-          # Minutes since 1 Jan 2020. Always goes up, fits in Play's versionCode limit.
+          # Minutes since 1 Jan 2020. Always goes up, so a new APK can install over an old one.
           VERSION_CODE=$(node -e "console.log(Math.floor((Date.now()-Date.UTC(2020,0,1))/60000))")
           echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
@@ -95,7 +86,7 @@ jobs:
         run: |
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
 
-      - name: Build signed release bundle (.aab)
+      - name: Build signed release APK
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/upload-keystore.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -103,7 +94,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd android
-          ./gradlew bundleRelease --no-daemon \
+          ./gradlew assembleRelease --no-daemon \
             -PversionCode=${{ steps.ver.outputs.code }} \
             -PversionName=${{ steps.ver.outputs.name }}
 
@@ -111,30 +102,34 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
 
-      - name: Keep the .aab as a download (artifact)
+      - name: Keep the APK as a download (artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: thela-khata-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}.aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: thela-khata-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
+
+      - name: Copy APK for the release
+        run: cp android/app/build/outputs/apk/release/app-release.apk "StallSathi-${{ steps.ver.outputs.name }}.apk"
 
       - name: Write release notes
         run: |
-          mkdir -p release-notes
-          printf "Bug fixes and improvements.\n" > "release-notes/${{ steps.ver.outputs.code }}.txt"
+          cat > release-notes.md <<'EOF'
+          StallSathi Android app (offline billing and accounts for cart sellers).
 
-      - name: Check that the Play service account secret is set
-        env:
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then echo "::error::GitHub secret PLAY_SERVICE_ACCOUNT_JSON is missing. The .aab is in Artifacts; upload it by hand or add the secret. See docs/PLAY_STORE.md."; exit 1; fi
+          **How to install**
+          1. Download `StallSathi-<version>.apk` from this page.
+          2. On your phone, tap the file. If Android asks, allow "Install unknown apps" for your browser or file manager.
+          3. Open StallSathi.
 
-      - name: Upload to Google Play
-        uses: r0adkll/upload-google-play@v1.1.5
+          Works fully offline. Your data stays on the phone only.
+          EOF
+
+      - name: Publish GitHub Release with the APK
+        uses: softprops/action-gh-release@v2
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.thelakhata.app
-          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
-          track: ${{ github.event.inputs.track || vars.PLAY_TRACK || 'internal' }}
-          status: ${{ github.event.inputs.status || 'completed' }}
-          whatsNewDirectory: release-notes
+          tag_name: v${{ steps.ver.outputs.name }}-build.${{ github.run_number }}
+          name: StallSathi v${{ steps.ver.outputs.name }} (build ${{ steps.ver.outputs.code }})
+          body_path: release-notes.md
+          files: StallSathi-${{ steps.ver.outputs.name }}.apk
+          prerelease: false
