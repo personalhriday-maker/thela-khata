@@ -23,12 +23,11 @@ cloud database to this repo).
    - Visibility: **Public** (free GitHub Actions minutes are unlimited for public repos) or Private.
    - Do **not** tick "Add a README".
    - Click **Create repository**.
-3. The project folder on this computer is already a git repository with its first commit.
-   In PowerShell, inside `E:\thela-app`, run (replace `YOUR-USERNAME` with your GitHub name):
+3. The project folder on this computer is already a git repository with its first commit, and the remote
+   `origin` is already set to `https://github.com/personalhriday-maker/thela-khata.git`. After you create the
+   empty repository on GitHub, run in PowerShell inside `E:\thela-app`:
 
    ```powershell
-   git remote add origin https://github.com/YOUR-USERNAME/thela-khata.git
-   git branch -M main
    git push -u origin main
    ```
 
@@ -49,7 +48,7 @@ Google Play needs a public web link to your privacy policy.
 3. Click **Save**. Wait 1–2 minutes.
 4. Your privacy policy link is:
 
-   `https://YOUR-USERNAME.github.io/thela-khata/privacy.html`
+   `https://personalhriday-maker.github.io/thela-khata/privacy.html`
 
    Open it in a browser to check it works. The same text is in `PRIVACY.md` and `docs/privacy.html`.
    Change the contact email in both files if you want a different one.
@@ -109,7 +108,7 @@ For reference, the four values you will add as GitHub secrets are:
    - Free or paid: **Free**
    - Accept the declarations → **Create app**.
 3. Fill **App content** (left menu → Policy → App content). Answer truthfully:
-   - **Privacy policy:** paste `https://YOUR-USERNAME.github.io/thela-khata/privacy.html`
+   - **Privacy policy:** paste `https://personalhriday-maker.github.io/thela-khata/privacy.html`
    - **App access:** "All functionality is available without special access" (no login is needed; the optional 4-digit PIN lock is only on the phone).
    - **Ads:** "No, my app does not contain ads".
    - **Content rating:** start questionnaire → Category: **Utility / Productivity / Communication / Other**

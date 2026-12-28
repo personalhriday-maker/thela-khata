@@ -80,7 +80,7 @@ SIMPLE FOR EVERYONE
 
 | Question | Answer |
 |---|---|
-| Privacy policy URL | `https://YOUR-USERNAME.github.io/thela-khata/privacy.html` |
+| Privacy policy URL | `https://personalhriday-maker.github.io/thela-khata/privacy.html` |
 | App access | All functionality available without special access (no login) |
 | Ads | No, the app does not contain ads |
 | Target audience | 18 and over |
