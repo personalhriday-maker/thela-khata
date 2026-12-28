@@ -1,11 +1,11 @@
-# Play Store listing text for Thela Khata
+# Play Store listing text for StallSathi
 
 Copy these into Play Console → **Grow → Store presence → Main store listing**.
 
 ## App name (max 30 characters)
 
 ```
-Thela Khata: Cart Billing
+StallSathi: Cart Billing
 ```
 
 ## Short description (max 80 characters)
@@ -17,12 +17,12 @@ Offline billing, stock, udhaar, expenses & profit for food carts.
 ## Full description (max 4000 characters)
 
 ```
-Thela Khata is a simple, fully offline billing and accounts book for roadside cart sellers, street food stalls, tea stalls and small shops.
+StallSathi is a simple, fully offline billing and accounts book for roadside cart sellers, street food stalls, tea stalls and small shops.
 
 Made for daily use by cart sellers, it keeps your whole day's work in one place: bill customers, record udhaar, add daily stock, log expenses, and see your profit.
 
 WORKS WITHOUT INTERNET
-• No login, no sign-up, no monthly fee.
+• No online sign-up, no monthly fee. Add an optional 4-digit PIN lock.
 • Works in airplane mode, in a market with no signal, or anywhere.
 • Your shop data stays on your phone only. Nothing is uploaded to any cloud.
 • No ads and no tracking.
@@ -61,9 +61,11 @@ BACKUP AND RESTORE
 • The app works offline forever; you only need a backup when you change phones or want extra safety.
 
 SIMPLE FOR EVERYONE
+• Add a 4-digit PIN lock so others cannot open your khata.
+• Optional Google account name to show who owns the shop (saved on the phone only).
 • Big buttons, clear text and a light, easy-to-read screen.
 • Everything in rupees, with paise handled correctly.
-• No account, no subscription, no hidden charges.
+• No online account, no subscription, no hidden charges.
 ```
 
 ## Graphics needed (upload in Main store listing)

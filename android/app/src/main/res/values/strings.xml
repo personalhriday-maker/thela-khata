@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Thela Khata</string>
-    <string name="title_activity_main">Thela Khata</string>
+    <string name="app_name">StallSathi</string>
+    <string name="title_activity_main">StallSathi</string>
     <string name="package_name">com.thelakhata.app</string>
     <string name="custom_url_scheme">com.thelakhata.app</string>
 </resources>

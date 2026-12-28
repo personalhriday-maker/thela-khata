@@ -2,7 +2,7 @@
   "name": "thela-khata",
   "version": "1.0.0",
   "private": true,
-  "description": "Thela Khata - offline billing and accounts app for cart sellers",
+  "description": "StallSathi - offline billing and accounts app for roadside stalls",
   "scripts": {
     "sync": "cap sync android",
     "build:debug": "cd android && gradlew.bat assembleDebug"

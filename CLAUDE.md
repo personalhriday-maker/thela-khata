@@ -1,4 +1,4 @@
-# Thela Khata
+# StallSathi
 
 Billing and accounts app for Indian roadside cart sellers. Goal: an Android APK that works fully offline.
 

@@ -1,6 +1,6 @@
 # Paste this into Claude Code
 
-Read CLAUDE.md, docs/PLAY_STORE.md and www/index.html. Build Thela Khata as an offline Android app and get it ready for Google Play.
+Read CLAUDE.md, docs/PLAY_STORE.md and www/index.html. Build StallSathi as an offline Android app and get it ready for Google Play.
 
 I am not an experienced developer. Explain each step in simple words, and tell me exactly what I must click or type.
 

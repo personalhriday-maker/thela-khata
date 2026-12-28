@@ -1,4 +1,4 @@
-# Publish Thela Khata on Google Play (free app, data stays on the phone)
+# Publish StallSathi on Google Play (free app, data stays on the phone)
 
 This guide is written in simple words. Follow the parts in order. Once Part E is done, every push to GitHub
 automatically builds a new version and sends it to Google Play. Users then get the update from the Play Store.
@@ -8,7 +8,8 @@ check the current price on the sign-up page). Publishing a free app has no furth
 GitHub Actions are free for a project like this.
 
 **Where user data lives:** only on the user's phone. The app does not ask for the INTERNET permission, has no
-login, no cloud database, no ads and no analytics. The only way data leaves the phone is when the user taps
+login, no cloud database, no ads and no analytics. The app has only a local 4-digit PIN lock and a name/email
+stored on the phone. The only way data leaves the phone is when the user taps
 **Export backup** and chooses where to save the file. Keep it that way (do not add internet permission or a
 cloud database to this repo).
 
@@ -102,14 +103,14 @@ For reference, the four values you will add as GitHub secrets are:
 1. Go to https://play.google.com/console, create a **developer account** (US$25 one-time), complete identity
    verification, and wait until it is approved.
 2. Click **Create app**:
-   - App name: `Thela Khata: Cart Billing`
+   - App name: `StallSathi: Cart Billing`
    - Default language: **English (India) – en-IN**
    - App or game: **App**
    - Free or paid: **Free**
    - Accept the declarations → **Create app**.
 3. Fill **App content** (left menu → Policy → App content). Answer truthfully:
    - **Privacy policy:** paste `https://YOUR-USERNAME.github.io/thela-khata/privacy.html`
-   - **App access:** "All functionality is available without special access" (there is no login).
+   - **App access:** "All functionality is available without special access" (no login is needed; the optional 4-digit PIN lock is only on the phone).
    - **Ads:** "No, my app does not contain ads".
    - **Content rating:** start questionnaire → Category: **Utility / Productivity / Communication / Other**
      (choose the one closest to a shop bookkeeping tool) → answer No to violence, sexuality, language,
@@ -168,7 +169,7 @@ delivers the update to users like any other app update.
 
 1. Go to https://console.cloud.google.com and sign in with the **same Google account you used for Play
    Console**.
-2. Top bar → project list → **New project** → name `Thela Khata Release` → **Create** → make sure it is
+2. Top bar → project list → **New project** → name `StallSathi Release` → **Create** → make sure it is
    selected.
 3. Left menu → **APIs & Services → Library** → search `Google Play Android Developer API` → open it →
    **Enable**.

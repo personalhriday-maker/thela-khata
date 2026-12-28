@@ -1,8 +1,8 @@
-# Thela Khata – Privacy Policy
+# StallSathi – Privacy Policy
 
 **Last updated: 28 December 2026**
 
-Thela Khata is a billing and accounts app for roadside cart sellers. It is designed to work fully offline, and **all of your shop data stays on your own phone**.
+StallSathi is a billing and accounts app for roadside cart sellers. It is designed to work fully offline, and **all of your shop data stays on your own phone**.
 
 ## What data the app stores
 
@@ -14,12 +14,13 @@ To do its job, the app saves the information you type into it on your phone's pr
 - Stock records (opening stock, stock added, stock sold, cancelled bills)
 - Expenses, including fixed expenses that repeat daily or monthly
 - Receipts and payments recorded against bills
+- App lock and account (optional): your 4-digit PIN (kept only as a one-way hash), and the name and Google email you type in. These are used only to show your account in the app.
 
 This data is kept in a private database inside the app. Other apps cannot read it.
 
 ## What the app does NOT do
 
-- **No account or login.** You do not create an account and we do not ask for your name, phone number, or email.
+- **No online account.** The app has no sign-up and no online login, and it does not connect to Google or any server. You can optionally set a 4-digit PIN to lock the app on your phone. You can also type your name and Google email to show who owns the khata; they stay on your phone and are never sent anywhere.
 - **No cloud storage.** Your data is not uploaded to any server. The app does not even request the Android INTERNET permission, so it cannot send your data anywhere.
 - **No analytics, tracking, or advertising.** There are no ads, no trackers, and no third-party analytics tools.
 - **No sharing with anyone.** We do not collect, sell, rent, or share your data, because we never receive it.

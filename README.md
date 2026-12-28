@@ -1,4 +1,4 @@
-# Thela Khata
+# StallSathi
 
 Offline billing, stock, udhaar, expenses and profit app for roadside cart sellers in India.
 Built with Capacitor (Android WebView) + plain HTML/JS and SQLite on the phone. **All data stays on the user's phone** — no account, no cloud, no ads, no internet permission.
@@ -13,6 +13,7 @@ Built with Capacitor (Android WebView) + plain HTML/JS and SQLite on the phone. 
 - **Udhaar**: unpaid customer list with "Got cash" / "Got UPI".
 - **Expense**: daily expenses and fixed expenses that repeat every day or every month (counted automatically, split by day for partial months).
 - **Backup**: export / import one JSON file with all tables including photos.
+- **Account & app lock**: optional 4-digit PIN (asked when the app opens and after 1 minute in the background; saved as a salted hash in the local database), local Google account name/email shown on the home screen, and developer credit. Still no internet permission.
 - **Offline**: fonts and QR library bundled locally; Android back button closes a form, then returns to Sell, then minimises the app.
 
 ## Project layout
@@ -32,7 +33,7 @@ docs/PLAY_STORE.md           Step-by-step publishing + automatic update guide
 docs/STORE_LISTING.md        Store text, graphics sizes, Data safety answers
 docs/privacy.html            Privacy policy web page (for GitHub Pages)
 PRIVACY.md                   Privacy policy (Markdown)
-capacitor.config.json        appId com.thelakhata.app, appName Thela Khata, webDir www
+capacitor.config.json        appId com.thelakhata.app, appName StallSathi, webDir www
 package.json                 Web dependencies and scripts; "version" = Play versionName
 ```
 

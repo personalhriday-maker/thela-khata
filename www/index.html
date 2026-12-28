@@ -1,21 +1,21 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Thela Khata</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>StallSathi</title>
 <meta name="claude:search" content="A demo billing and accounts app for a roadside food cart. Tap items to bill, take cash, UPI or udhaar, make receipts, log expenses and see the day's profit.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:'Outfit';font-style:normal;font-weight:400 800;font-display:swap;src:url('assets/fonts/outfit-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Outfit';font-style:normal;font-weight:400 800;font-display:swap;src:url('assets/fonts/outfit-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-:root{color-scheme:light;--ink:#171a2b;--blue:#4f46e5;--red:#d92d4b;--gold:#ffb020;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
-body{margin:0;background:#f4f5fb;color:var(--ink);font:17px Outfit,system-ui,sans-serif}
+:root{color-scheme:light;--ink:#171a2b;--blue:#4f46e5;--red:#d92d4b;--gold:#ffb020;box-sizing:border-box;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}*{box-sizing:inherit}
+body{margin:0;background:#f4f5fb;color:var(--ink);font:17px Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}body.locked{overflow:hidden}
 header{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto;padding:12px}h1{margin:0;font-size:26px}#mode{font-size:13px;background:#e7e6fd;color:#3730a3;border-radius:99px;padding:3px 10px}
 main{max-width:760px;margin:auto;padding:0 10px 24px;display:flex;gap:10px;align-items:flex-start}#view{flex:1;min-width:0}
 nav{display:flex;flex-direction:column;gap:4px;width:78px;flex:none;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);background:#fff;border-radius:22px;padding:6px}
-button,input{font:inherit;color:var(--ink);background:#fff;border:2px solid #e3e5f0;border-radius:14px;padding:9px}button{cursor:pointer;font-weight:600}
+button,input{font:inherit;color:var(--ink);background:#fff;border:2px solid #e3e5f0;border-radius:14px;padding:9px}button{cursor:pointer;font-weight:600;touch-action:manipulation}
 nav button{border:0;font-size:12px;padding:10px 0}nav button span{display:block;font-size:26px}nav button.on{background:var(--blue);color:#fff}
 input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-color:var(--blue);color:#fff;font-size:20px;padding:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.grid button{min-height:96px;border:0;border-radius:20px;background:#fff;box-shadow:0 3px 12px #4f46e51f;font-size:18px}.grid button:active{transform:scale(.96)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.grid button{min-height:96px;border:0;border-radius:20px;background:#fff;box-shadow:0 3px 12px #4f46e51f;font-size:18px}.grid button:active{transform:scale(.96)}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
 .box{background:#fff;border-radius:20px;padding:14px;margin-top:10px}.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef0f7}.row>span{flex:1;min-width:0}
-.big{font-size:36px;font-weight:800}.red{color:var(--red)}
+.big{font-size:36px;font-weight:800}.red{color:var(--red)}.green{color:#087f5b}
 .tile{color:#fff;border-radius:20px;padding:12px 16px;margin:8px 0}.tile b{display:block;font-size:36px}
 .Cash{--c:#087f5b}.UPI{--c:#6d28d9}.Udhaar{--c:#c9243f}.today{--c:#4f46e5}.tile,.tag,.pay button{background:var(--c)}
 .tag{display:inline-block;color:#fff;border-radius:99px;padding:0 9px;font-size:14px}
@@ -35,9 +35,65 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .acc-btns{display:flex;gap:8px;margin-top:8px}.acc-btns button{flex:1;padding:9px 4px}
 .lrow{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eef0f7}.lrow:last-child{border-bottom:0}.lrow .ld{flex:1;min-width:0}.lrow .ld small{font-size:13px;color:#5b607a}.lrow .lq{text-align:right;white-space:nowrap;font-weight:700}.lrow .lq small{display:block;font-weight:500;color:#5b607a;font-size:13px}.lrow .lq .minus{color:var(--red)}.lrow .lq .plus{color:#087f5b}
 .bar-row{display:flex;align-items:center;gap:8px;padding:6px 0}.bar-row .bl{width:48px;flex:none;font-size:12px;color:#5b607a}.bar-row .bt{flex:1;min-width:0;height:18px;background:#eef0f7;border-radius:99px;overflow:hidden}.bar-row .bt i{display:block;height:100%;background:var(--blue);border-radius:99px;min-width:0}.bar-row .bv{width:80px;flex:none;text-align:right;font-weight:700;font-size:13px;overflow-wrap:anywhere}.bar-row .bv small{display:block;font-weight:500;font-size:11px;color:#5b607a}.bar-row.cur .bl{color:var(--ink);font-weight:700}.bar-row.cur .bt i{background:var(--gold)}.bar-row.cur .bv{color:var(--blue)}
+/* ---------- animations, popups, highlights, small screens ---------- */
+@keyframes pop{0%{transform:scale(.94);opacity:.5}60%{transform:scale(1.035)}100%{transform:scale(1);opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.pop{animation:pop .32s ease}
+.big,.tile b,.totalbar{animation:pop .3s ease;transform-origin:left center}
+.hl{background:#eef2ff;border:2px solid #c7d2fe;border-radius:18px;padding:10px 14px;margin:10px 0}
+.empty{text-align:center;color:#5b607a;padding:18px 8px}
+.totalbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(135deg,#4f46e5,#6d5efc);color:#fff;border-radius:18px;padding:12px 16px;margin:10px 0;box-shadow:0 6px 18px #4f46e540}
+.totalbar span{font-size:15px;font-weight:700;opacity:.9}.totalbar b{font-size:30px;font-weight:800}
+.backdrop{position:fixed;inset:0;background:#171a2b99;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0;animation:fadeIn .2s ease}
+.sheet{background:#fff;width:100%;max-width:620px;max-height:92vh;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:24px 24px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));animation:sheetUp .3s cubic-bezier(.2,.9,.25,1);box-shadow:0 -10px 40px #171a2b40;overscroll-behavior:contain}
+.sheet-head{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 8px;z-index:2;border-bottom:1px solid #eef0f7;margin-bottom:6px}
+.sheet-head b{font-size:20px}
+.sheet-close{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#f4f5fb;font-size:24px;line-height:1;padding:0}
+.sheet .edit{margin-top:4px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);background:#171a2b;color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:100;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.hright{display:flex;align-items:center;gap:6px;min-width:0}
+#acct{display:flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px 4px 4px;border:2px solid #e3e5f0;font-size:13px;max-width:140px}
+#acct .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#6d5efc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;overflow:hidden}
+#acct .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navby{font-size:9px;text-align:center;color:#8189a8;padding:4px 0 2px;line-height:1.2}
+.gate{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#eef2ff,#f4f5fb 55%,#fff);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
+.gate[hidden]{display:none}
+.gate-card{background:#fff;border-radius:26px;padding:22px 18px;width:100%;max-width:420px;text-align:center;box-shadow:0 14px 40px #4f46e526;animation:sheetUp .3s cubic-bezier(.2,.9,.25,1);margin:auto}
+.brand{width:68px;height:68px;margin:0 auto 8px;border-radius:22px;background:linear-gradient(135deg,#4f46e5,#6d5efc);display:grid;place-items:center;font-size:36px;box-shadow:0 8px 20px #4f46e545;animation:pop .3s ease}
+.gate-card h2{margin:4px 0 2px;font-size:24px}
+.gate-card .small{margin:0 0 12px}
+.gate-card label{text-align:left;display:block}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;font-size:18px;border-radius:16px;border:2px solid #e3e5f0;background:#fff;margin:8px 0 0;box-shadow:0 3px 10px #171a2b0d}
+.gicon{font-weight:800;font-size:22px;background:linear-gradient(120deg,#4285f4,#ea4335 35%,#fbbc05 65%,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent}
+.linkbtn{background:none;border:0;color:var(--blue);font-weight:700;padding:10px;text-decoration:underline}
+.dots{display:flex;justify-content:center;gap:14px;margin:16px 0 4px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #c7d2fe;background:#fff;transition:background .15s,transform .15s}
+.dots i.f{background:var(--blue);border-color:var(--blue);transform:scale(1.15)}
+.dots.bad{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:8px auto 0}
+.pad button{height:58px;border-radius:18px;font-size:24px;font-weight:700;background:#f4f5fb;border:0;box-shadow:0 2px 0 #e3e5f0}
+.pad button:active{transform:scale(.95)}
+.pad button.ghost{background:transparent;box-shadow:none}
+.err{color:var(--red);font-weight:600;min-height:1.3em;font-size:15px;margin-top:6px}
+.acct-top{display:flex;gap:12px;align-items:center;margin:8px 0 12px}
+.bigav{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#6d5efc);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;flex:none}
+.dev a{color:var(--blue);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+button:focus-visible,input:focus-visible{outline:3px solid #4f46e580;outline-offset:2px}
+@media (min-width:560px){.backdrop{align-items:center;padding:20px}.sheet{border-radius:24px;max-height:88vh}}
+@media (max-width:400px){nav{width:58px;border-radius:18px;padding:4px;gap:2px}nav button{font-size:10px;padding:8px 0}nav button span{font-size:22px}main{padding:0 6px calc(20px + env(safe-area-inset-bottom,0px));gap:6px}header{padding:10px 8px}h1{font-size:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid button{min-height:92px;font-size:16px}.box{padding:12px;border-radius:18px}.big{font-size:30px}.tile b{font-size:30px}.two{flex-direction:column}.two label{width:100%}.pay button{padding:12px 0;font-size:15px}.chips button{padding:8px 12px}.sheet{padding:0 12px calc(14px + env(safe-area-inset-bottom,0px))}}
+@media (min-width:401px) and (max-width:480px){nav{width:68px}nav button{font-size:11px}main{gap:8px}}
+@media (max-width:480px){#mode{display:none}#acct{max-width:104px}}
+@media (max-height:600px){nav button{padding:6px 0}nav button span{font-size:22px}.pad button{height:48px}.gate-card{padding:14px}.brand{width:56px;height:56px;font-size:30px;border-radius:18px}.gate-card h2{font-size:21px}.dots{margin:10px 0 2px}}
+@media (prefers-reduced-motion:reduce){.big,.tile b,.totalbar,.pop,.sheet,.backdrop,.gate-card,.brand,.dots.bad{animation:none}#toast{transition:none}.dots i{transition:none}}
 </style></head><body>
-<header><h1 id="shop"></h1><span id="mode"></span></header>
+<header><h1 id="shop"></h1><div class="hright"><button id="acct" onclick="acctOpen=true;draw()" aria-label="Account and app lock"></button><span id="mode"></span></div></header>
 <main><nav id="nav"></nav><div id="view"></div></main>
+<div id="sheetHost"></div>
+<div id="gate" class="gate" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="js/qrcode.min.js"></script>
 <script src="js/store.js"></script>
 <script>
@@ -55,14 +111,168 @@ const plu=(u,q)=>{u=String(u||'');if(!u)return '';if(Math.abs((Number(q)||0)-1)<
 const oneU=u=>{u=String(u||'');if(/^pcs$/i.test(u))return 'pc';if(/^nos$/i.test(u))return 'no';if(/ss$/i.test(u))return u;if(/(s|x|z|ch|sh)$/i.test(u)&&u.length>2)return u.replace(/(es|s)$/i,'');return u};
 const stockSellTxt=i=>i.unit?`${stockSell(i)} ${plu(i.unit,stockSell(i))}`:'';
 const service=()=>Store.setting();
-let open=null,pick=day(),tab='Sell',cart={},pay='Cash',last=null,ed=null,dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1;
+let open=null,pick=day(),tab='Sell',cart={},pay='Cash',last=null,ed=null,expOpen=false,dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false;
 const set=()=>service();
 const sum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)),0);
 const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]*i.price):0),0);
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+let toastT;function toast(m){const el=$('toast');if(!el)return;el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)}
+/* ---------- developer credit ---------- */
+const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',version:'1.0.0'};
+/* ---------- app lock (4-digit PIN) + local Google account (works offline) ---------- */
+let auth={pin:null,user:null,skip:false},gate=null,gatePin='',gateFirst='',gateErr='',gateBusy=false,gateOrigin='setup',gateNext='',bgAt=0,guard={pinN:0,pinT:0,mailN:0,mailT:0},guardTimer=null;
+const waitLeft=t=>Math.max(0,Math.ceil((t-Date.now())/1000));
+const gPinTxt=()=>{const s=waitLeft(guard.pinT);return s?`Too many wrong tries. Wait ${s} s and try again.`:''};
+const gMailTxt=()=>{const s=waitLeft(guard.mailT);return s?`Too many wrong emails. Wait ${s} s and try again.`:''};
+const guardErr=()=>(gate==='recover'||gate==='pinoff')?gMailTxt():gPinTxt();
+const gWait=()=>Math.max(waitLeft(guard.pinT),waitLeft(guard.mailT));
+async function saveGuard(){try{await Store.setMeta('auth_guard',JSON.stringify(guard))}catch(e){}}
+function guardApply(){
+ const t=guardErr(),e=document.querySelector('.gate-card .err');
+ if(t){gateErr=t;if(e)e.textContent=t;const b=document.querySelector('.gate-card button.go');if(b&&(gate==='recover'||gate==='pinoff'))b.disabled=true}
+ else{const b=document.querySelector('.gate-card button.go');if(b&&(gate==='recover'||gate==='pinoff'))b.disabled=false}
+}
+function guardTick(){
+ guardApply();
+ if(gWait())return;
+ if(guardTimer){clearInterval(guardTimer);guardTimer=null}
+ if(/^Too many wrong/.test(gateErr)){gateErr='';updateGate();const e=document.querySelector('.gate-card .err');if(e)e.textContent=''}
+}
+function guardStart(){guardApply();if(gWait()&&!guardTimer)guardTimer=setInterval(guardTick,500)}
+async function pinMiss(msg){
+ if(gate==='lock'){
+  guard.pinN++;if(guard.pinN>=5){guard.pinN=0;guard.pinT=Date.now()+30000;await saveGuard();pinFail(gPinTxt());guardStart();return}
+  await saveGuard();pinFail(msg+' '+(5-guard.pinN===1?'1 try left.':(5-guard.pinN)+' tries left.'));return;
+ }
+ pinFail(msg);
+}
+async function mailMiss(){
+ guard.mailN++;
+ if(guard.mailN>=3){guard.mailN=0;guard.mailT=Date.now()+30000;await saveGuard();gateErrShow(gMailTxt());guardStart();return}
+ await saveGuard();gateErrShow('This email does not match the linked Google account. '+(3-guard.mailN===1?'1 try left.':(3-guard.mailN)+' tries left.'));
+}
+function randSalt(){const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function hashPin(pin,salt){const s=salt+':'+pin;try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('00000000'+h.toString(16)).slice(-8)}}
+async function loadAuth(){try{const p=await Store.getMeta('auth_pin');auth.pin=p?JSON.parse(p):null}catch(e){auth.pin=null}try{const u=await Store.getMeta('auth_user');auth.user=u?JSON.parse(u):null}catch(e){auth.user=null}try{auth.skip=(await Store.getMeta('auth_skip'))==='1'}catch(e){auth.skip=false}try{const g=await Store.getMeta('auth_guard');if(g)Object.assign(guard,JSON.parse(g))}catch(e){}}
+async function savePin(pin){const salt=randSalt(),hash=await hashPin(pin,salt);auth.pin={salt,hash};await Store.setMeta('auth_pin',JSON.stringify(auth.pin))}
+async function saveUser(u){auth.user=u;await Store.setMeta('auth_user',JSON.stringify(u))}
+async function clearPin(){auth.pin=null;await Store.setMeta('auth_pin',null)}
+function openGate(mode,origin,next){gate=mode;gateOrigin=origin||'setup';gateNext=next||'';gatePin='';gateFirst='';gateErr='';gateBusy=false;acctOpen=false;draw();renderGate();scrollTo(0,0)}
+function closeGate(){if(gate==='welcome'){auth.skip=true;try{Store.setMeta('auth_skip','1')}catch(e){}}gate=null;gatePin='';gateFirst='';gateErr='';gateBusy=false;draw();renderGate()}
+function startLockNow(){if(auth.pin)openGate('lock','lock')}
+function updateGate(){const d=$('gdots');if(d)d.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('f',i<gatePin.length));const e=$('gerr');if(e)e.textContent=gateErr}
+function pinFail(msg){gatePin='';gateErr=msg;const d=$('gdots');if(d){d.classList.add('bad');setTimeout(()=>d.classList.remove('bad'),400)}updateGate()}
+function pinKey(k){if(gateBusy||!gate)return;if(gPinTxt()){guardApply();return}if(k==='back'){gatePin=gatePin.slice(0,-1);gateErr='';updateGate();return}if(k==='c'){gatePin='';gateErr='';updateGate();return}if(!/^\d$/.test(k)||gatePin.length>=4)return;gatePin+=k;gateErr='';updateGate();if(gatePin.length===4)gateSubmit()}
+function gateBack(){
+ if(gate==='pinnew'&&gateFirst){gateFirst='';gatePin='';gateErr='';renderGate();return}
+ if(gate==='recover'){openGate('lock','lock');return}
+ if(gateOrigin==='app'){closeGate();return}
+ if(gateOrigin==='lock'){openGate('lock','lock');return}
+ openGate('welcome','setup');
+}
+async function gateSubmit(){
+ gateBusy=true;const pin=gatePin;
+ try{
+  if(gate==='lock'){
+   const h=auth.pin?await hashPin(pin,auth.pin.salt):'';
+   if(auth.pin&&h===auth.pin.hash){if(guard.pinN||guard.pinT){guard.pinN=0;guard.pinT=0;await saveGuard()}gateBusy=false;closeGate();toast('Welcome back'+(auth.user&&auth.user.name?', '+String(auth.user.name).split(' ')[0]:''));return}
+   gateBusy=false;await pinMiss('Wrong PIN. Try again.');return;
+  }
+  if(gate==='pincur'){
+   const h=auth.pin?await hashPin(pin,auth.pin.salt):'';
+   if(!auth.pin||h!==auth.pin.hash){gateBusy=false;pinFail('Wrong PIN. Try again.');return}
+   gateBusy=false;
+   if(gateNext==='off'){await clearPin();closeGate();toast('App lock is off');return}
+   if(gateNext==='google'){openGate('google','app');return}
+   openGate('pinnew','app');return;
+  }
+  if(gate==='pinnew'){
+   if(!gateFirst){gateFirst=pin;gatePin='';gateErr='';gateBusy=false;renderGate();return}
+   if(pin!==gateFirst){gateFirst='';gatePin='';gateErr='';gateBusy=false;renderGate();pinFail('PINs did not match. Try again.');return}
+   await savePin(gateFirst);gateBusy=false;closeGate();toast('App lock is on');
+  }
+ }catch(e){gateBusy=false;gateErr='Could not save. Please try again.';renderGate()}
+}
+function gateErrShow(m){gateErr=m;const e=document.querySelector('.gate-card .err');if(e)e.textContent=m}
+async function gateGoogle(){
+ const n=($('guName')?$('guName').value:'').trim(),m=($('guMail')?$('guMail').value:'').trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){gateErrShow('Enter a valid email, like you@gmail.com');return}
+ if(n.length>40){gateErrShow('Name is too long.');return}
+ try{await saveUser({name:n,email:m,method:'google',at:Date.now()});gateErr='';if(auth.pin||gateOrigin==='app'){closeGate();toast('Google account saved')}else{openGate('pinnew','setup')}}
+ catch(e){gateErrShow('Could not save. Please try again.')}
+}
+async function gateRecover(){
+ if(gMailTxt()){gateErrShow(gMailTxt());guardStart();return}
+ const m=($('grMail')?$('grMail').value:'').trim().toLowerCase();
+ if(!auth.user||!auth.user.email||m!==String(auth.user.email).toLowerCase()){await mailMiss();return}
+ if(guard.mailN||guard.mailT){guard.mailN=0;guard.mailT=0;await saveGuard()}
+ gateErr='';openGate('pinnew','lock');toast('Now set a new PIN');
+}
+async function gateOffPin(){
+ if(gMailTxt()){gateErrShow(gMailTxt());guardStart();return}
+ const m=($('goMail')?$('goMail').value:'').trim().toLowerCase();
+ if(!auth.user||!auth.user.email||m!==String(auth.user.email).toLowerCase()){await mailMiss();return}
+ if(guard.mailN||guard.mailT){guard.mailN=0;guard.mailT=0;await saveGuard()}
+ try{await clearPin();closeGate();toast('App lock is off')}catch(e){gateErrShow('Could not save. Please try again.')}
+}
+function renderGate(){
+ const el=$('gate');if(!el)return;
+ if(!gate){el.hidden=true;el.innerHTML='';document.body.classList.toggle('locked',!!(open||expOpen||acctOpen));return}
+ el.hidden=false;document.body.classList.add('locked');
+ const logo='<div class="brand" aria-hidden="true">🛒</div>';
+ const pad=`<div class="dots" id="gdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="err" id="gerr" role="alert">${esc(gateErr)}</div><div class="pad" role="group" aria-label="PIN keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" onclick="pinKey('${n}')">${n}</button>`).join('')}<button type="button" class="ghost" aria-label="Clear" onclick="pinKey('c')">✕</button><button type="button" onclick="pinKey('0')">0</button><button type="button" class="ghost" aria-label="Delete" onclick="pinKey('back')">⌫</button></div>`;
+ const u=auth.user,linked=!!(u&&u.email);let body='';
+ if(gate==='welcome'){
+  body=`${logo}<h2>Welcome to StallSathi</h2><p class="small">Sign in to keep your khata safe on this phone.</p>
+  <button class="gbtn" onclick="openGate('google','setup')"><span class="gicon" aria-hidden="true">G</span><b>Continue with Google</b></button>
+  <button class="gbtn" onclick="openGate('pinnew','setup')"><span aria-hidden="true">🔢</span><b>Set a 4-digit PIN</b></button>
+  <p class="small" style="margin:12px 0 0">StallSathi works fully offline. Nothing is sent to Google or any server.</p>
+  <button class="linkbtn" onclick="closeGate()">Skip for now</button>`;
+ }else if(gate==='google'){
+  body=`${logo}<h2>Continue with Google</h2><p class="small">Type the Google account you use for your shop. It is saved on this phone only.</p>
+  <label>Your name<input id="guName" value="${esc(u&&u.name||'')}" placeholder="e.g. Hriday" autocomplete="name"></label>
+  <label>Google email<input id="guMail" type="email" inputmode="email" value="${esc(u&&u.email||'')}" placeholder="you@gmail.com" autocomplete="email"></label>
+  <div class="err" role="alert">${esc(gateErr)}</div>
+  <button class="go" style="width:100%" onclick="gateGoogle()">Continue</button>
+  <button class="linkbtn" onclick="gateBack()">Back</button>`;
+ }else if(gate==='lock'){
+  const nm=u&&u.name?String(u.name).split(' ')[0]:'';
+  body=`${logo}<h2>${nm?'Hi, '+esc(nm)+'!':'Welcome back'}</h2><p class="small">${esc(service().shop||'StallSathi')} · Enter your 4-digit PIN</p>${pad}
+  <button class="linkbtn" onclick="openGate('recover','lock')">Forgot PIN?</button>`;
+ }else if(gate==='pincur'){
+  body=`${logo}<h2>Enter your current PIN</h2><p class="small">Type your 4-digit PIN to continue.</p>${pad}<button class="linkbtn" onclick="gateBack()">Back</button>`;
+ }else if(gate==='pinnew'){
+  const second=!!gateFirst;
+  body=`${logo}<h2>${second?'Confirm your PIN':'Choose a 4-digit PIN'}</h2><p class="small">${second?'Type the same 4 digits again.':'This PIN will be asked when the app opens.'}</p>${pad}${(gateOrigin==='setup'&&!auth.pin)?'<button class="linkbtn" onclick="closeGate()">Skip PIN for now</button>':'<button class="linkbtn" onclick="gateBack()">Back</button>'}`;
+ }else if(gate==='recover'){
+  body=`${logo}<h2>Reset app lock</h2>`+(linked
+   ?`<p class="small">Type the Google email linked to this app to set a new PIN.</p><input id="grMail" type="email" inputmode="email" placeholder="you@gmail.com" autocomplete="email"><div class="err" role="alert">${esc(gateErr)}</div><button class="go" style="width:100%" onclick="gateRecover()">Continue</button>`
+   :`<p class="small">No Google account is linked to this app, so the PIN cannot be reset here. Reinstall the app if you forgot the PIN. This deletes all data on this phone.</p>`)
+   +`<button class="linkbtn" onclick="gateBack()">Back to PIN</button>`;
+ }else if(gate==='pinoff'){
+  body=`${logo}<h2>Turn off app lock</h2>`+(linked
+   ?`<p class="small">Type the Google email linked to this app to turn off the 4-digit PIN.</p><input id="goMail" type="email" inputmode="email" placeholder="you@gmail.com" autocomplete="email"><div class="err" role="alert">${esc(gateErr)}</div><button class="go" style="width:100%" onclick="gateOffPin()">Turn off app lock</button>`
+   :`<p class="small">No Google account is linked. Add your Google account first. The PIN can be turned off only with the linked Google email.</p>`)
+   +`<button class="linkbtn" onclick="gateBack()">Back</button>`;
+ }
+ el.innerHTML=`<div class="gate-card" role="dialog" aria-modal="true" aria-label="Sign in">${body}</div>`;
+ updateGate();
+ const gi=$('guName')||$('grMail')||$('goMail');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},60);
+ guardStart();
+}
+function acctSheet(){
+ const u=auth.user,nm=u?(u.name||String(u.email||'').split('@')[0]):'',em=u?u.email:'',av=nm?esc(nm.trim()[0].toUpperCase()):'👤';
+ return `<div class="backdrop" onclick="if(event.target===this){acctOpen=false;draw()}"><div class="sheet" role="dialog" aria-modal="true" aria-label="Account and app lock"><div class="sheet-head"><b>👤 Account &amp; app lock</b><button class="sheet-close" aria-label="Close" onclick="acctOpen=false;draw()">×</button></div>
+ <div class="acct-top"><span class="bigav" aria-hidden="true">${av}</span><div><b>${nm?esc(nm):'Not signed in'}</b><br><small class="small">${em?esc(em)+' · Google account':'Add your Google account to show who owns this khata'}</small></div></div>
+ <button class="gbtn" onclick="openGate('${auth.pin?'pincur':'google'}','app','google')"><span class="gicon" aria-hidden="true">G</span><b>${u?'Change Google account':'Continue with Google'}</b></button>
+ <div class="box" style="margin-top:12px"><b>🔐 4-digit PIN</b><p class="small">${auth.pin?'App lock is ON. The app asks for your PIN when it opens.':'App lock is OFF. Set a PIN so others cannot open your khata.'}</p>
+ <button class="go" style="width:100%" onclick="openGate('${auth.pin?'pincur':'pinnew'}','app')">${auth.pin?'Change PIN':'Set 4-digit PIN'}</button>
+ ${auth.pin?`<button style="width:100%;margin-top:8px" onclick="startLockNow()">🔒 Lock now</button><button class="linkbtn" style="width:100%" onclick="openGate('pinoff','app')">Turn off app lock</button>`:''}</div>
+ <p class="small" style="text-align:center;margin-top:10px">Everything works offline. Your data stays on this phone.</p></div></div>`;
+}
 function go(t){tab=t;last=null;draw();scrollTo(0,0)}
 function add(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];draw()}
-function change(){const g=parseMoney($('got').value),d=g-totalPaise();$('chg').textContent=(isNaN(g)||!g)?'':d<0?'₹'+moneyStr(-d)+' still to take':'Return ₹'+moneyStr(d)}
+function change(){const g=parseMoney($('got').value),d=g-totalPaise(),el=$('chg');el.textContent=(isNaN(g)||!g)?'':d<0?'₹'+moneyStr(-d)+' still to take':'Return ₹'+moneyStr(d);el.style.color=(isNaN(g)||!g)?'':d<0?'#d92d4b':'#087f5b';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 async function bill(){
  if(!totalPaise())return alert('Tap an item first.');
  const who=pay=='Udhaar'?$('who').value.trim():'';
@@ -77,9 +287,10 @@ async function expense(){
  const a=parseMoney($('amt').value);if(!(a>0))return alert('Enter the amount.');
  const what=$('what').value.trim()||'Other';
  const d=expKind==='fixed'&&$('expDate')?($('expDate').value||day()):'';
- try{await Store.saveExpense({id:ed,what,amount:a,kind:expKind,freq:expKind==='fixed'?expFreq:'',date:d});ed=null;expDraft=null;expKind='daily';expFreq='month';draw()}catch(e){alert('Not saved: '+(e.message||e))}
+ try{await Store.saveExpense({id:ed,what,amount:a,kind:expKind,freq:expKind==='fixed'?expFreq:'',date:d});ed=null;expOpen=false;expDraft=null;expKind='daily';expFreq='month';draw();toast('Expense saved')}catch(e){alert('Not saved: '+(e.message||e))}
 }
-function fix(id){expDraft=null;ed=id;const r=id?S().expenses.find(x=>x.id==id):null;expKind=(r&&r.kind==='fixed')?'fixed':'daily';expFreq=(r&&r.freq==='day')?'day':'month';draw();if(id)scrollTo(0,0)}
+function fix(id){expDraft=null;ed=id;expOpen=true;const r=id?S().expenses.find(x=>x.id==id):null;expKind=(r&&r.kind==='fixed')?'fixed':'daily';expFreq=(r&&r.freq==='day')?'day':'month';draw();if(id)scrollTo(0,0)}
+function closeExp(){expOpen=false;ed=null;expDraft=null;expKind='daily';expFreq='month';draw()}
 function expSync(){if($('what'))expDraft={what:$('what').value,amt:$('amt').value,date:$('expDate')?$('expDate').value:''}}
 function setExpKind(k){expSync();expKind=k;draw()}
 function setExpFreq(f){expSync();expFreq=f;draw()}
@@ -90,7 +301,7 @@ function setTrackStock(id,v){
  if(box)box.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.ts===String(trackStock)));
  profitHint(id);
 }
-async function paid(id,how){try{await Store.markPaid(id,how);draw()}catch(e){alert('Not saved: '+(e.message||e))}}
+async function paid(id,how){try{await Store.markPaid(id,how);draw();toast('Marked paid')}catch(e){alert('Not saved: '+(e.message||e))}}
 function edit(id){open=open==id?null:id;if(open){const it=S().items.find(x=>x.id===open);trackStock=it?(it.track_stock===0?0:1):1}draw()}
 async function item(id){
  const v=k=>$(k+id).value.trim(),n=v('n'),p=parseMoney(v('p')),c=parseMoney(v('c'));
@@ -104,7 +315,7 @@ async function item(id){
   if(unit){const k=parseQty(v('k'));if(!(k>0))return alert('Enter how many '+base+' are in 1 '+unit+'.');pack=k}
   if(unit.length>16)return alert('Selling unit name is too long (e.g. plate, packet).');
  }
- try{const nid=await Store.saveItem({id,name:n,price:p,cost:c,openingQty:o,pack,unit,baseUnit:base,track_stock:trackStock});open=id?null:nid;draw()}
+ try{await Store.saveItem({id,name:n,price:p,cost:c,openingQty:o,pack,unit,baseUnit:base,track_stock:trackStock});open=null;draw();toast('Item saved')}
  catch(e){alert('Not saved: '+(e.message||e))}
 }
 async function del(id,b,sheet='Items'){
@@ -117,7 +328,7 @@ async function del(id,b,sheet='Items'){
  }catch(e){alert('Not deleted: '+(e.message||e))}
 }
 function photo(id,el){const file=el.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,160,160);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);Store.updateItemImage(id,c.toDataURL('image/jpeg',.7)).then(()=>draw()).catch(e=>alert('Not saved: '+(e.message||e)))};im.onerror=()=>alert('This photo could not be opened. Try a JPG or PNG.');im.src=r.result};r.readAsDataURL(file)}
-async function settings(){try{await Store.saveSettings($('sn').value,$('su').value.trim());draw()}catch(e){alert('Not saved: '+(e.message||e))}}
+async function settings(){try{await Store.saveSettings($('sn').value,$('su').value.trim());draw();toast('Shop saved')}catch(e){alert('Not saved: '+(e.message||e))}}
 function profitHint(id){
  const p=parseMoney($('p'+id).value),c=parseMoney($('c'+id).value),el=$('pf'+id);if(!el)return;
  const wrap=$('tsf'+id),tracked=!wrap||wrap.style.display!=='none';
@@ -140,11 +351,11 @@ function dates(){const end=day(at(pick,3))>day()?day():day(at(pick,3)),st=S();re
 /* ---------- backup ---------- */
 async function exportBackup(){
  try{
-  const data=await Store.exportData(),json=JSON.stringify(data),name='ThelaKhata-backup-'+day()+'.json';
+  const data=await Store.exportData(),json=JSON.stringify(data),name='StallSathi-backup-'+day()+'.json';
   if(Store.isNative){
    const FS=window.Capacitor.Plugins.Filesystem,Sh=window.Capacitor.Plugins.Share;
    const res=await FS.writeFile({path:name,data:json,directory:'CACHE',encoding:'utf8'});
-   await Sh.share({title:'Thela Khata backup',dialogTitle:'Save or share backup file',files:[res.uri]});
+   await Sh.share({title:'StallSathi backup',dialogTitle:'Save or share backup file',files:[res.uri]});
    backupMsg='Backup ready. Choose where to save it.';
   }else{
    const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -164,7 +375,7 @@ function importBackup(input){
  r.onload=async()=>{
   try{
    const obj=JSON.parse(r.result);
-   if(!obj||obj.app!=='thela-khata'||!obj.data)throw new Error('This is not a Thela Khata backup file.');
+   if(!obj||['thela-khata','stallkhata','stallsathi'].indexOf(obj.app)<0||!obj.data)throw new Error('This is not a StallSathi backup file.');
    if(!confirm('Import backup? This will replace all current data on this phone with the backup.')){input.value='';return}
    await Store.importData(obj);
     last=null;open=null;ed=null;cart={};expDraft=null;expKind='daily';expFreq='month';pick=day();anaOffset=0;trackStock=1;
@@ -183,12 +394,12 @@ function saveDailyStock(id){
  const q=parseQty($('dsq'+id).value),c=parseMoney($('dsc'+id).value),d=$('dsd'+id).value||day();
  if(!(q>0))return alert('Enter stock quantity.');
  if(isNaN(c)||c<0)return alert('Enter purchase cost.');
- Store.addStock(id,q,c,d).then(()=>{draw()}).catch(e=>alert('Not saved: '+(e.message||e)));
+ Store.addStock(id,q,c,d).then(()=>{draw();toast('Stock saved')}).catch(e=>alert('Not saved: '+(e.message||e)));
 }
 function dailyStockView(st){
   const items=st.items.filter(i=>i.track_stock===1);
   const stockVal=sum(items,i=>Math.round(i.stock_qty*i.cost));
-  let html=`<div class="box"><div class="row"><span><b>Stock in hand (at cost)</b></span><b>${inr(stockVal)}</b></div><div class="row" style="border-bottom:0"><span><small>${items.length} items recording stock</small></span><b>${fmt(at(day(),0),{weekday:'short'})} ${day()}</b></div></div>`;
+  let html=`<div class="box hl"><div class="row"><span><b>Stock in hand (at cost)</b></span><b>${inr(stockVal)}</b></div><div class="row" style="border-bottom:0"><span><small>${items.length} items recording stock</small></span><b>${fmt(at(day(),0),{weekday:'short'})} ${day()}</b></div></div>`;
   if(!items.length)return html+`<div class="box"><p>No items are set to record stock. Add items in ⚙️ Settings with "✅ Record in stock" turned on.</p></div>`;
   html+=items.map(i=>{
    const base=esc(iBase(i)),unit=i.unit?` (${esc(i.unit)})`:'';
@@ -245,27 +456,27 @@ function analysisView(){
  <div class="tile today"><span>Sales ${cur?(anaTab==='week'?'this week':'this month'):(anaTab==='week'?'that week':'that month')} (${sales.length} ${sales.length===1?'bill':'bills'})</span><b>${inr(total)}</b></div>
  <div class="three"><div class="tile Cash"><span>💵 Cash sales</span><b>${inr(cash)}</b></div><div class="tile UPI"><span>📱 UPI sales</span><b>${inr(upi)}</b></div><div class="tile Udhaar"><span>📒 Udhaar unpaid</span><b>${inr(udh)}</b></div></div>
  <div class="box"><b>${anaTab==='week'?'Sales by day':'Sales by week'}</b>${total?bars:'<p class="small">No sales in this period yet.</p>'}</div>
- <div class="box"><b>${title} summary</b>${row('Total sales',inr(total))}${row('− Cost of items sold',inr(cost))}${row('− Expenses',inr(exp))}<div class="big ${profit<0?'red':''}">${profit<0?'Loss '+inr(-profit):'Profit '+inr(profit)}</div>${row('Average per day',inr(avg))}${row('Best day',best?fmtDate(best.d)+' · '+inr(best.amt):'—')}</div>
+ <div class="box"><b>${title} summary</b>${row('Total sales',inr(total))}${row('− Cost of items sold',inr(cost))}${row('− Expenses',inr(exp))}<div class="big hl ${profit<0?'red':'green'}">${profit<0?'Loss '+inr(-profit):'Profit '+inr(profit)}</div>${row('Average per day',inr(avg))}${row('Best day',best?fmtDate(best.d)+' · '+inr(best.amt):'—')}</div>
  ${topItems.length?`<div class="box"><b>🏆 Best selling items</b>${topItems.slice(0,8).map(o=>row(`${esc(o.name)} <span class="small">× ${qtyStr(o.qty)}${o.unit?' '+esc(o.unit):''}${o.unit&&o.pack>1?` (${qtyStr(o.baseQty)} ${esc(o.base)})`:''}</span><br><small style="color:#087f5b">Profit ${inr(o.profit)}</small>`,`<b>${inr(o.amount)}</b>`)).join('')}</div>`:''}
  ${expList.length?`<div class="box"><b>💸 Expenses by type</b>${expList.map(a=>row(esc(a[0]),inr(a[1]))).join('')}</div>`:''}`;
 }
 
 const views={
 Sell(){const st=S();
- if(last)return `<div class="box"><pre style="white-space:pre-wrap;font:inherit">${esc(receipt())}</pre><button class="go" onclick="go('Sell')">New bill</button></div>`;
+ if(last)return `<div class="box pop"><pre style="white-space:pre-wrap;font:inherit">${esc(receipt())}</pre><button class="go" onclick="go('Sell')">New bill</button></div>`;
  const t=totalPaise(),s=st.sales.filter(x=>x.date==day()&&!x.cancelled),sold={};
  s.forEach(x=>st.sale_items.filter(si=>si.sale_id==x.id).forEach(si=>{const k=si.name+(si.unit?' ('+si.unit+')':'');sold[k]=(sold[k]||0)+si.qty}));
  const log=`<div class="box"><b>Items sold today</b>${Object.entries(sold).sort((a,b)=>b[1]-a[1]).map(a=>row(esc(a[0]),qtyStr(a[1]))).join('')||'<p>Nothing sold yet.</p>'}</div><div class="box"><b>Today’s bills, newest first</b>${s.slice().sort((a,b)=>b.created_at-a.created_at).map(x=>row(`${new Date(x.created_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}<br><small>${esc(x.items)}</small>`,`${inr(x.total)} <span class="tag ${x.paid=='No'?'Udhaar':x.pay}">${x.paid=='No'?'Udhaar':x.pay}</span> <button aria-label="Cancel bill" onclick="del('${x.id}',this,'Sales')">✖</button>`)).join('')||'<p>Saved bills appear here.</p>'}</div>`;
  return `<div class="tile today"><span>Sold today (${s.length} bills)</span><b>${inr(sum(s,x=>x.total))}</b></div><div class="grid">${st.items.filter(i=>i.price>0).map(i=>{const base=esc(iBase(i)),stk=i.track_stock===0?'Not tracked':i.stock_qty>0?`${qtyStr(i.stock_qty)} ${base} left${i.unit?` (= ${stockSellTxt(i)})`:''}`:'Out of stock';return `<button onclick="add('${i.id}',1)">${i.img?`<img src="${esc(i.img)}" alt="">`:''}${esc(i.name)}<br>₹${moneyStr(i.price)}${i.unit?` <small style="font-size:11px">/ ${esc(i.unit)}</small>`:''}${cart[i.id]?` <span class="tag today">× ${qtyStr(cart[i.id])}</span>`:''}<span class="left ${i.stock_qty<=0&&i.track_stock===1?'out':''}">${stk}</span></button>`}).join('')}</div>
  <div class="box">${st.items.filter(i=>cart[i.id]).map(i=>`<div class="row"><span>${esc(i.name)} × ${qtyStr(cart[i.id])}${i.unit?' '+esc(i.unit):''}</span><span><button aria-label="Remove one" onclick="add('${i.id}',-1)">−</button> <b>${inr(Math.round(cart[i.id]*i.price))}</b></span></div>`).join('')}
- <div class="big">Total ${inr(t)}</div><div class="pay">${['Cash','UPI','Udhaar'].map(p=>`<button class="${p} ${p==pay?'on':''}" aria-pressed="${p==pay}" onclick="pay='${p}';draw()">${{Cash:'💵',UPI:'📱',Udhaar:'📒'}[p]} ${p}${p==pay?' ✓':''}</button>`).join('')}</div>
+ <div class="totalbar pop"><span>Total to take</span><b>${inr(t)}</b></div><div class="pay">${['Cash','UPI','Udhaar'].map(p=>`<button class="${p} ${p==pay?'on':''}" aria-pressed="${p==pay}" onclick="pay='${p}';draw()">${{Cash:'💵',UPI:'📱',Udhaar:'📒'}[p]} ${p}${p==pay?' ✓':''}</button>`).join('')}</div>
  ${pay=='Cash'?'<input id="got" type="number" inputmode="decimal" placeholder="Cash given" oninput="change()"><div class="big" id="chg"></div>':pay=='UPI'?(service().upi?'<div id="qr"></div><p>Check money received</p>':'<p>Add UPI ID in ⚙️</p>'):'<input id="who" placeholder="Customer name">'}
  <button class="go" style="width:100%" onclick="bill()">Save bill</button></div>${log}`},
 Dashboard(){const st=S(),d=pick,s=st.sales.filter(x=>x.date==d&&!x.cancelled),
  got=m=>sum(s.filter(x=>x.paid!=='No'&&x.pay===m),x=>x.total),
  collected=sum(st.receipts.filter(r=>!r.cancelled&&String(r.note||'').indexOf('Udhaar paid')===0&&r.date==d),x=>x.amount),
  exToday=Store.expensesIn(d,d),exAll=Store.expensesIn('1970-01-01',day(),{fullCurrentMonth:true}),
- calc=(title,ss,ex)=>{const sales=sum(ss,x=>x.total),cost=sum(ss,x=>x.cost),e=sum(ex,x=>x.amount),p=sales-cost-e;return `<div class="box"><b>${title}</b>${row('Total sales',inr(sales))}${row('− Cost of items sold',inr(cost))}${row('− Expenses',inr(e))}<div class="big ${p<0?'red':''}">${p<0?'Loss '+inr(-p):'Profit '+inr(p)}</div></div>`},
+ calc=(title,ss,ex)=>{const sales=sum(ss,x=>x.total),cost=sum(ss,x=>x.cost),e=sum(ex,x=>x.amount),p=sales-cost-e;return `<div class="box"><b>${title}</b>${row('Total sales',inr(sales))}${row('− Cost of items sold',inr(cost))}${row('− Expenses',inr(e))}<div class="big hl ${p<0?'red':'green'}">${p<0?'Loss '+inr(-p):'Profit '+inr(p)}</div></div>`},
  tile=(c,label,v)=>`<div class="tile ${c}"><span>${label}</span><b>${inr(v)}</b></div>`;
  return `${dates()}
  <div class="three">${tile('Cash','💵 Cash',got('Cash'))}${tile('UPI','📱 UPI',got('UPI'))}${tile('Udhaar','📒 Udhaar',sum(s.filter(x=>x.paid=='No'),x=>x.total))}</div>
@@ -273,7 +484,7 @@ Dashboard(){const st=S(),d=pick,s=st.sales.filter(x=>x.date==d&&!x.cancelled),
  ${calc(d==day()?'Today':'On '+d,s,exToday)}${calc('All days together',st.sales.filter(x=>!x.cancelled),exAll)}`},
 DailyStock(){return dailyStockView(S())},
 Analysis(){return analysisView()},
-Udhaar(){const st=S(),u=st.sales.filter(x=>!x.cancelled&&x.paid=='No');return `<div class="box">${u.map(x=>row(esc(x.who)+' ('+x.date+') '+inr(x.total),`<button onclick="paid('${x.id}','Cash')">Got cash</button> <button onclick="paid('${x.id}','UPI')">Got UPI</button>`)).join('')||'No udhaar 🎉'}</div>`},
+Udhaar(){const st=S(),u=st.sales.filter(x=>!x.cancelled&&x.paid=='No');return `<div class="tile Udhaar"><span>Total udhaar pending (${u.length})</span><b>${inr(sum(u,x=>x.total))}</b></div><div class="box">${u.map(x=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(x.who||'Customer')}</b><br><small>${x.date}</small></span><b style="white-space:nowrap">${inr(x.total)}</b></div><div style="display:flex;gap:6px;justify-content:flex-end;margin-top:4px"><button onclick="paid('${x.id}','Cash')">Got cash</button><button onclick="paid('${x.id}','UPI')">Got UPI</button></div></div>`).join('')||'No udhaar 🎉'}</div>`},
 Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  list=st.expenses.slice().sort((a,b)=>((b.kind==='fixed')-(a.kind==='fixed'))||(b.created_at-a.created_at)||String(b.id).localeCompare(String(a.id)));
  const draft=expDraft||{};
@@ -285,14 +496,14 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  const chips=expKind==='fixed'?['🏪 Shop rent','👷 Helper salary','🚚 Transport','📱 Mobile/Recharge']:['🥛 Milk','🔥 Gas','🛢️ Oil','🥔 Vegetables','🌾 Flour'];
  return `<div class="tile Udhaar"><span>Spent today</span><b>${inr(spentToday)}</b></div>
  ${(fixedM||fixedD)?`<div class="box"><b>🔁 Fixed expenses that repeat</b>${fixedM?row('Every month',inr(fixedM)):''}${fixedD?row('Every day',inr(fixedD)):''}<p class="small">These are added by themselves in Dashboard and Analysis. Tap ✏️ or 🗑️ below to change them.</p></div>`:''}
- <div class="box"><b>${o?'✏️ Edit expense':'➕ New expense'}</b>
+ ${expOpen?`<div class="backdrop" onclick="if(event.target===this)closeExp()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Expense"><div class="sheet-head"><b>${o?'✏️ Edit expense':'➕ New expense'}</b><button class="sheet-close" aria-label="Close" onclick="closeExp()">×</button></div><div class="edit">`:`<button class="go" style="width:100%;margin-top:10px" onclick="fix(null)">➕ Add expense</button><div class="edit" hidden>`}
  <div class="seg">${[['daily','📅 Daily expense'],['fixed','🔁 Fixed expense']].map(a=>`<button class="${expKind===a[0]?'on':''}" onclick="setExpKind('${a[0]}')">${a[1]}</button>`).join('')}</div>
  <p class="small">${expKind==='fixed'?'Fixed expenses are entered once and added automatically.':'Daily expenses are for today’s spending, like milk or gas.'}</p>
  ${expKind==='fixed'?`<div class="seg">${[['month','Every month'],['day','Every day']].map(a=>`<button class="${expFreq===a[0]?'on':''}" onclick="setExpFreq('${a[0]}')">${a[1]}</button>`).join('')}</div>
  <label>Starting from<input id="expDate" type="date" value="${dv}" max="${day()}"></label>
  <p class="small">${expFreq==='month'?'Added to every month. In daily or weekly profit, its amount is split over the days of the month.':'Added to every day from the starting date.'}</p>`:''}
  <div class="chips">${chips.map(c=>`<button onclick="$('what').value=this.textContent">${c}</button>`).join('')}</div>
- <input id="what" placeholder="Item" value="${esc(wv)}"><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹" value="${esc(av)}"><button class="go" style="width:100%" onclick="expense()">${o?'Update':'Save'}</button>${o?'<button style="width:100%;margin-top:6px" onclick="fix(null)">Cancel</button>':''}</div>
+ <input id="what" placeholder="Item" value="${esc(wv)}"><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹" value="${esc(av)}"><button class="go" style="width:100%" onclick="expense()">${o?'Update':'Save'}</button>${expOpen?'<button style="width:100%;margin-top:6px" onclick="closeExp()">Cancel</button>':''}</div>${expOpen?'</div></div>':''}
  ${list.slice(0,50).map(x=>`<div class="box">${row(`<b>${esc(x.what)}</b><br>${x.kind==='fixed'?`<span class="tag UPI">🔁 Fixed · ${x.freq==='day'?'every day':'every month'}</span>`:'<span class="tag today">📅 Daily</span>'}<br><small>${x.kind==='fixed'?'From '+fmtDate(x.date):fmtDate(x.date)}</small>`,`${inr(x.amount)}${x.kind==='fixed'?`<br><small>${x.freq==='day'?'per day':'per month'}</small>`:''}<br><button aria-label="Edit" onclick="fix('${x.id}')">✏️</button> <button aria-label="Delete" onclick="del('${x.id}',this,'Expenses')">🗑️</button>`)}</div>`).join('')}`},
 Settings(){const st=S();
  const profitHintText=i=>{const d=profitUnit(i),uc=soldCost(i);return inr(d)+(i.track_stock!==0?((i.unit?' per '+esc(i.unit):'')+(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':'')):(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':''))};
@@ -316,7 +527,7 @@ Settings(){const st=S();
     <label>1 <span id="ul${i.id}">${esc(unit||'sold unit')}</span> = how many <span id="bl${i.id}">${esc(base)}</span>?<input id="k${i.id}" type="number" inputmode="decimal" step="any" min="0" value="${unit?esc(qtyStr(pack)):''}" placeholder="e.g. 6" oninput="profitHint('${i.id}')"></label>
     <p class="small">Momo: stock in <b>pcs</b>, sold in <b>plate</b>, 1 plate = 6 pcs.<br>Chai: stock in <b>cups</b>, leave "Sold in" empty.</p>
    </div>
-   <p class="small">Profit: <b id="pf${i.id}">${i.id?profitHintText(i):'—'}</b></p>
+   <div class="hl"><span class="small">Live profit</span><br><b id="pf${i.id}">${i.id?profitHintText(i):'—'}</b></div>
    ${i.id?`<label>📷 Photo<input type="file" accept="image/*" onchange="photo('${i.id}',this)"></label>`:''}
    <button class="go" onclick="item('${i.id}')">Save</button>
    ${i.id?`<button class="del" onclick="del('${i.id}',this)">🗑️ Delete</button>`:''}
@@ -324,17 +535,35 @@ Settings(){const st=S();
  return `<div class="box"><b>🏪 Shop</b><input id="sn" aria-label="Shop name" value="${esc(service().shop)}" placeholder="Shop name"><input id="su" aria-label="UPI ID" value="${esc(service().upi)}" placeholder="UPI ID (name@bank)"><button class="go" onclick="settings()">Save</button></div>
  <div class="box"><b>💾 Backup</b><p class="small">One file with all items, photos, bills, stock records, receipts, expenses and settings.</p><button class="go" style="width:100%" onclick="exportBackup()">⬇️ Export backup</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)"><button style="width:100%;margin-top:8px" onclick="$('importFile').click()">⬆️ Import backup</button><p class="small" id="backupMsg">${esc(backupMsg)}</p></div>
  <div class="head"><b>🍽️ Items (${st.items.length})</b><button class="plus" aria-label="Add item" onclick="edit('new')">${open=='new'?'×':'+'}</button></div>
- ${open=='new'?`<div class="box">${form({id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock})}</div>`:''}
- ${st.items.map(i=>{const prof=profitUnit(i);return `<div class="box"><button class="card" aria-expanded="${open==i.id}" onclick="edit('${i.id}')">${i.img?`<img src="${esc(i.img)}" alt="">`:'<em>🍴</em>'}<span><b>${esc(i.name)}</b><br>₹${moneyStr(i.price)}${i.unit?` <small>/ ${esc(i.unit)}</small>`:''} ${i.price>0?`<small>Profit ₹${moneyStr(prof)}${i.unit?'/'+esc(i.unit):''}</small>`:'<small>Hidden</small>'}<br><small>Stock: ${i.track_stock===0?'Not tracked':qtyStr(i.stock_qty)+' '+esc(iBase(i))+' left'}${i.unit&&i.track_stock===1?` (= ${stockSellTxt(i)})`:''}</small></span>✏️</button>${open==i.id?form(i):''}</div>`}).join('')}`}
+ ${st.items.map(i=>{const prof=profitUnit(i);return `<div class="box"><button class="card" aria-expanded="${open==i.id}" onclick="edit('${i.id}')">${i.img?`<img src="${esc(i.img)}" alt="">`:'<em>🍴</em>'}<span><b>${esc(i.name)}</b><br>₹${moneyStr(i.price)}${i.unit?` <small>/ ${esc(i.unit)}</small>`:''} ${i.price>0?`<small>Profit ₹${moneyStr(prof)}${i.unit?'/'+esc(i.unit):''}</small>`:'<small>Hidden</small>'}<br><small>Stock: ${i.track_stock===0?'Not tracked':qtyStr(i.stock_qty)+' '+esc(iBase(i))+' left'}${i.unit&&i.track_stock===1?` (= ${stockSellTxt(i)})`:''}</small></span>✏️</button></div>`}).join('')}
+ ${open?`<div class="backdrop" onclick="if(event.target===this)edit(open)"><div class="sheet" role="dialog" aria-modal="true" aria-label="Item"><div class="sheet-head"><b>${open=='new'?'➕ Add item':'✏️ Edit item'}</b><button class="sheet-close" aria-label="Close" onclick="edit(open)">×</button></div>${open=='new'?form({id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock}):form(st.items.find(x=>x.id===open)||{id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock})}</div></div>`:''}
+ <div class="box"><b>🔐 App lock &amp; account</b><p class="small">${auth.pin?'4-digit PIN lock is ON.':'4-digit PIN lock is OFF.'} ${auth.user?esc(auth.user.name||auth.user.email)+' is signed in.':'No Google account added.'}</p><button style="width:100%" onclick="acctOpen=true;draw()">Open account &amp; app lock</button></div>
+ <div class="box dev"><b>👨‍💻 Developer</b>
+ <!-- DEV-START -->
+ <div class="row"><span>Made by</span><b>${esc(DEV.name)}</b></div>
+ ${DEV.insta?`<div class="row"><span>📸 Instagram</span><a href="https://www.instagram.com/${esc(DEV.insta)}/" target="_blank" rel="noopener">@${esc(DEV.insta)}</a></div>`:''}
+ <div class="row"><span>✉️ Email</span><a href="mailto:${esc(DEV.email)}">${esc(DEV.email)}</a></div>
+ <!-- DEV-END -->
+ <p class="small">StallSathi v${esc(DEV.version)} · Made with ❤️ in India</p></div>`}
 };
 function draw(){
  $('shop').textContent=service().shop;$('mode').textContent=Store.isNative?'On phone':'Preview';
- $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock'}[k]||k}</button>`).join('');
+ const u=auth.user,nm=u?(u.name||String(u.email||'').split('@')[0]):'',av=nm?nm.trim()[0].toUpperCase():'👤';
+ $('acct').innerHTML=`<span class="av" aria-hidden="true">${esc(av)}</span><span class="nm">${esc(nm?nm.split(' ')[0]:'Account')}</span>`;
+ $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock'}[k]||k}</button>`).join('')+`<div class="navby">by ${esc(DEV.name)}</div>`;
+ document.body.classList.toggle('locked',!!(open||expOpen||acctOpen||gate));
+ $('sheetHost').innerHTML=acctOpen?acctSheet():'';
  $('view').innerHTML=views[tab]();
  if($('qr')){const t=totalPaise();t?new QRCode($('qr'),{text:'upi://pay?pa='+encodeURIComponent(service().upi)+'&pn='+encodeURIComponent(service().shop)+'&am='+String(Number((t/100).toFixed(2)))+'&cu=INR',width:180,height:180}):$('qr').remove()}
 }
 /* Android back button: close an open form, then go back to Sell, then put the app away. */
 function onBack(){
+ if(gate){
+  if(gate==='welcome'||gate==='lock'){const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A){if(A.minimizeApp)A.minimizeApp();else if(A.exitApp)A.exitApp()}return}
+  gateBack();return;
+ }
+ if(acctOpen){acctOpen=false;draw();return}
+ if(expOpen){closeExp();return}
  if(open){open=null;draw();return}
  if(last){last=null;draw();return}
  if(tab!=='Sell'){go('Sell');return}
@@ -343,6 +572,19 @@ function onBack(){
 }
 const NA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
 if(NA&&NA.addListener)NA.addListener('backButton',onBack);
+/* Lock again when the app comes back from the background after 1 minute. */
+if(NA&&NA.addListener)NA.addListener('appStateChange',s=>{
+ if(!s.isActive){bgAt=Date.now();return}
+ if(bgAt&&auth.pin&&!gate&&Date.now()-bgAt>60000)openGate('lock','lock');
+ bgAt=0;
+});
+/* Type the PIN on a computer keyboard too. */
+document.addEventListener('keydown',e=>{
+ if(!gate||!(gate==='lock'||gate==='pincur'||gate==='pinnew'))return;
+ if(/^\d$/.test(e.key)){pinKey(e.key);e.preventDefault()}
+ else if(e.key==='Backspace'){pinKey('back');e.preventDefault()}
+ else if(e.key==='Escape')gateBack();
+});
 $('view').textContent='Opening…';
-Store.init().then(()=>draw()).catch(e=>{console.error(e);$('view').innerHTML='<div class="box"><b>Could not open the database.</b><br><small>'+esc(e&&e.message||e)+'</small></div>'});
+Store.init().then(async()=>{await loadAuth();if(auth.pin)gate='lock';else if(!auth.user&&!auth.skip)gate='welcome';draw();renderGate()}).catch(e=>{console.error(e);$('view').innerHTML='<div class="box"><b>Could not open the database.</b><br><small>'+esc(e&&e.message||e)+'</small></div>'});
 </script></body></html>

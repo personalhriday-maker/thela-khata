@@ -1,6 +1,6 @@
-/* Thela Khata data module.
+/* StallSathi data module.
  * One place for all reads and writes.
- * On the phone: SQLite database "thela_khata" via @capacitor-community/sqlite.
+ * On the phone: SQLite database "thela_khata" (name kept from the old app name so data is kept) via @capacitor-community/sqlite.
  * In the browser preview: the same tables kept in browser storage (webAdapter) so the preview still works.
  * All money is stored as integer paise. All quantities are numbers (up to 3 decimals).
  */
@@ -257,7 +257,7 @@
       rows.items.push({ id: id, name: name, price: price, cost: cost, img: null, opening_qty: qty, stock_qty: qty, created_at: t + i, updated_at: t, pack: 1, unit: '', base_unit: 'pcs', track_stock: 1 });
       rows.stock_moves.push({ id: 'SM_open_' + id, item_id: id, date: d, type: 'open', qty: qty, unit_cost: cost, unit_price: 0, amount: qty * cost, ref_id: id, note: 'Opening stock', cancelled: 0, created_at: t + i });
     });
-    rows.settings.push({ id: 's', shop: 'My Thela', upi: '' });
+    rows.settings.push({ id: 's', shop: 'My Stall', upi: '' });
     rows.meta.push({ key: 'schema_version', value: String(SCHEMA_VERSION) }, { key: 'seeded', value: 'sample' });
     return rows;
   }
@@ -296,7 +296,7 @@
       rows.expenses.push({ id: String(x.id || ('E' + i)), date: String(x.date || d), what: String(x.what || 'Other'), amount: rup(x.amount), created_at: i + 1, kind: 'daily', freq: '' });
     });
     var s0 = (L.Settings && L.Settings[0]) || {};
-    rows.settings.push({ id: 's', shop: String(s0.shop || 'My Thela'), upi: String(s0.upi || '') });
+    rows.settings.push({ id: 's', shop: String(s0.shop || 'My Stall'), upi: String(s0.upi || '') });
     rows.meta.push({ key: 'schema_version', value: String(SCHEMA_VERSION) }, { key: 'seeded', value: 'migrated' });
     return rows;
   }
@@ -341,11 +341,16 @@
 
   /* ---------- core state ---------- */
   var adapter = null;
-  var state = { items: [], sales: [], sale_items: [], stock_moves: [], receipts: [], expenses: [], settings: [{ id: 's', shop: 'My Thela', upi: '' }] };
+  var state = { items: [], sales: [], sale_items: [], stock_moves: [], receipts: [], expenses: [], settings: [{ id: 's', shop: 'My Stall', upi: '' }] };
 
   async function replaceRows(rows) {
     var ops = [];
-    TABLES.forEach(function (t) { ops.push({ op: 'clear', table: t }); });
+    /* Keep local app-lock / account keys (auth_*) in meta when importing a backup. */
+    var keepMeta = [];
+    try {
+      keepMeta = (await adapter.all('meta')).filter(function (r) { return String(r.key || '').indexOf('auth_') === 0; });
+    } catch (e) { keepMeta = []; }
+    DATA_TABLES.forEach(function (t) { ops.push({ op: 'clear', table: t }); });
     TABLES.forEach(function (t) {
       (rows[t] || []).forEach(function (r) {
         if (t === 'meta') {
@@ -357,6 +362,7 @@
         if (nr) ops.push({ op: 'upsert', table: t, row: nr });
       });
     });
+    keepMeta.forEach(function (r) { ops.push({ op: 'upsert', table: 'meta', row: { key: r.key, value: String(r.value || '') } }); });
     ops.push({ op: 'upsert', table: 'meta', row: { key: 'schema_version', value: String(SCHEMA_VERSION) } });
     await adapter.apply(ops);
   }
@@ -419,7 +425,7 @@
     });
     items.sort(function (a, b) { return (a.created_at - b.created_at) || String(a.id).localeCompare(String(b.id)); });
     settings.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
-    if (!settings.length) settings.push({ id: 's', shop: 'My Thela', upi: '' });
+    if (!settings.length) settings.push({ id: 's', shop: 'My Stall', upi: '' });
     state = { items: items, sales: sales, sale_items: sale_items, stock_moves: moves, receipts: receipts, expenses: expenses, settings: settings };
   }
 
@@ -640,7 +646,7 @@
   }
 
   async function importData(obj) {
-    if (!obj || obj.app !== 'thela-khata' || !obj.data) throw new Error('This is not a Thela Khata backup file.');
+    if (!obj || ['thela-khata', 'stallkhata', 'stallsathi'].indexOf(obj.app) < 0 || !obj.data) throw new Error('This is not a StallSathi backup file.');
     var d = obj.data;
     if (!Array.isArray(d.items) || !Array.isArray(d.sales) || !Array.isArray(d.settings)) throw new Error('The backup file is missing data.');
     var rows = {};
@@ -653,7 +659,20 @@
   }
 
   function setting() {
-    return state.settings[0] || { id: 's', shop: 'My Thela', upi: '' };
+    return state.settings[0] || { id: 's', shop: 'My Stall', upi: '' };
+  }
+
+  /* ---------- small local meta values (app lock PIN hash, account profile) ---------- */
+  async function getMeta(key) {
+    var rows = await adapter.all('meta');
+    var r = rows.filter(function (x) { return x.key === key; })[0];
+    return r ? r.value : null;
+  }
+  async function setMeta(key, value) {
+    var ops = (value === null || value === undefined)
+      ? [{ op: 'delete', table: 'meta', id: key }]
+      : [{ op: 'upsert', table: 'meta', row: { key: key, value: String(value) } }];
+    await adapter.apply(ops);
   }
 
   window.Store = {
@@ -676,6 +695,8 @@
     expensesIn: expensesIn,
     exportData: exportData,
     importData: importData,
+    getMeta: getMeta,
+    setMeta: setMeta,
     moneyStr: moneyStr,
     inr: inr,
     parseMoney: parseMoney,
