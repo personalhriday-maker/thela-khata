@@ -113,6 +113,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #4f46e580;outline-off
 .don-qrwrap .qrbox img,.don-qrwrap .qrbox canvas{max-width:100%!important;height:auto!important;display:block}
 @media (max-width:460px){.don-row{flex-direction:column;align-items:flex-start;gap:3px}.don-val{text-align:left;width:100%}}
 @media (min-width:720px){.don-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.don-cols .box{margin-bottom:0}}
+.ds-hist{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e5f1;display:flex;flex-direction:column;gap:6px}
+.ds-ent{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px;background:#f8f9fd;border:1px solid #e6e8f2;border-radius:12px;padding:7px 10px;font-size:14px}
+.ds-ent button{padding:5px 10px;font-size:13px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){.big,.tile b,.totalbar,.pop,.sheet,.backdrop,.gate-card,.brand,.dots.bad{animation:none}#toast{transition:none}.dots i{transition:none}}
 </style></head><body>
 <header><h1 id="shop"></h1><div class="hright"><button id="acct" onclick="acctOpen=true;draw()" aria-label="Account and app lock"></button><span id="mode"></span></div></header>
@@ -274,7 +277,7 @@ async function gateOffPin(){
 }
 function renderGate(){
  const el=$('gate');if(!el)return;
- if(!gate){el.hidden=true;el.innerHTML='';document.body.classList.toggle('locked',!!(open||expOpen||acctOpen));return}
+ if(!gate){el.hidden=true;el.innerHTML='';document.body.classList.toggle('locked',!!(open||expOpen||dailyStockOpen||acctOpen));return}
  el.hidden=false;document.body.classList.add('locked');
  const logo='<div class="brand" aria-hidden="true">🛒</div>';
  const pad=`<div class="dots" id="gdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="err" id="gerr" role="alert">${esc(gateErr)}</div><div class="pad" role="group" aria-label="PIN keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" onclick="pinKey('${n}')">${n}</button>`).join('')}<button type="button" class="ghost" aria-label="Clear" onclick="pinKey('c')">✕</button><button type="button" onclick="pinKey('0')">0</button><button type="button" class="ghost" aria-label="Delete" onclick="pinKey('back')">⌫</button></div>`;
@@ -452,29 +455,56 @@ function importBackup(input){
 
 /* ---------- simple daily stock ---------- */
 /* ---------- daily stock panel ---------- */
-function saveDailyStock(id){
- const q=parseQty($('dsq'+id).value),c=parseMoney($('dsc'+id).value),d=$('dsd'+id).value||day();
+function openDailyStock(itemId,moveId){dailyStockOpen={itemId,moveId:moveId||null};draw()}
+function closeDailyStock(){dailyStockOpen=null;draw()}
+function saveDailyStock(){
+ if(!dailyStockOpen)return;
+ const {itemId,moveId}=dailyStockOpen;
+ const q=parseQty($('dsq').value),c=parseMoney($('dsc').value),d=$('dsd').value||day();
  if(!(q>0))return alert('Enter stock quantity.');
  if(isNaN(c)||c<0)return alert('Enter purchase cost.');
- Store.addStock(id,q,c,d).then(()=>{draw();toast('Stock saved')}).catch(e=>alert('Not saved: '+(e.message||e)));
+ const p=moveId?Store.updateStockMove(moveId,q,c,d):Store.addStock(itemId,q,c,d);
+ p.then(()=>{dailyStockOpen=null;draw();toast(moveId?'Stock updated':'Stock saved')}).catch(e=>alert('Not saved: '+(e.message||e)));
+}
+function delDailyStock(moveId,b){
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
+ Store.deleteStockMove(moveId).then(()=>{dailyStockOpen=null;draw();toast('Stock entry deleted')}).catch(e=>alert('Not deleted: '+(e.message||e)));
 }
 function dailyStockView(st){
-  const items=st.items.filter(i=>i.track_stock===1);
-  const stockVal=sum(items,i=>Math.round(i.stock_qty*i.cost));
-  let html=`<div class="box hl"><div class="row"><span><b>Stock in hand (at cost)</b></span><b>${inr(stockVal)}</b></div><div class="row" style="border-bottom:0"><span><small>${items.length} items recording stock</small></span><b>${fmt(at(day(),0),{weekday:'short'})} ${day()}</b></div></div>`;
-  if(!items.length)return html+`<div class="box"><p>No items are set to record stock. Add items in 🍽️ Items with "✅ Record in stock" turned on.</p></div>`;
-  html+=items.map(i=>{
-   const base=esc(iBase(i)),unit=i.unit?` (${esc(i.unit)})`:'';
-   return `<div class="box acc-item">
-   <div class="row"><span><b>${esc(i.name)}${unit}</b><br><small>In stock: ${qtyStr(i.stock_qty)} ${base} · Cost ${inr(i.cost)}/${esc(oneU(base))} · Sell ${inr(i.price)}${unit}</small></span><b class="${i.stock_qty<0?'red':''}">${qtyStr(i.stock_qty)} ${base}</b></div>
-   <div class="edit" style="margin-top:8px">
-   <div class="two"><label>Add qty (${base})<input id="dsq${i.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="Qty"></label><label>Cost ₹ / ${base}<input id="dsc${i.id}" type="number" inputmode="decimal" step="any" min="0" value="${esc(numInput(i.cost))}"></label></div>
-   <label>Date<input id="dsd${i.id}" type="date" value="${day()}" max="${day()}"></label>
-   <button class="go" onclick="saveDailyStock('${i.id}')">Save stock</button>
-   </div></div>`;
-  }).join('');
-  return html;
+ const items=st.items.filter(i=>i.track_stock===1);
+ const stockVal=sum(items,i=>Math.round(i.stock_qty*i.cost));
+ let html=`<div class="box hl"><div class="row"><span><b>Stock in hand (at cost)</b></span><b>${inr(stockVal)}</b></div><div class="row" style="border-bottom:0"><span><small>${items.length} items recording stock</small></span><b>${fmt(at(day(),0),{weekday:'short'})} ${day()}</b></div></div>`;
+ if(!items.length)return html+`<div class="box"><p>No items are set to record stock. Add items in 🍽️ Items with "✅ Record in stock" turned on.</p></div>`;
+ const movesByItem={};
+ (st.stock_moves||[]).forEach(m=>{if(m.type==='in'&&!m.cancelled)(movesByItem[m.item_id]=movesByItem[m.item_id]||[]).push(m)});
+ html+=items.map(i=>{
+  const base=esc(iBase(i)),unit=i.unit?` (${esc(i.unit)})`:'';
+  const list=(movesByItem[i.id]||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created_at-a.created_at));
+  const hist=list.length?`<div class="ds-hist"><small class="small" style="font-weight:700">Recent stock added</small>${list.slice(0,5).map(m=>`<div class="ds-ent"><span><b>+${qtyStr(m.qty)} ${base}</b> · ${inr(m.unit_cost)}/${esc(oneU(base))}<br><small>${fmtDate(m.date)} · Total ${inr(m.amount)}</small></span><button type="button" onclick="openDailyStock('${i.id}','${m.id}')">✏️ Edit</button></div>`).join('')}</div>`:'';
+  return `<div class="box acc-item">
+  <div class="row" style="border-bottom:0"><span><b>${esc(i.name)}${unit}</b><br><small>In stock: ${qtyStr(i.stock_qty)} ${base} · Cost ${inr(i.cost)}/${esc(oneU(base))} · Sell ${inr(i.price)}${unit}</small></span><b class="${i.stock_qty<0?'red':''}">${qtyStr(i.stock_qty)} ${base}</b></div>
+  <button class="go" style="width:100%;margin-top:8px" onclick="openDailyStock('${i.id}')">➕ Add stock</button>
+  ${hist}
+  </div>`;
+ }).join('');
+ if(dailyStockOpen){
+  const it=items.find(x=>x.id===dailyStockOpen.itemId);
+  const mv=dailyStockOpen.moveId?(st.stock_moves||[]).find(m=>m.id===dailyStockOpen.moveId&&m.type==='in'&&!m.cancelled):null;
+  if(it){
+   const base=esc(iBase(it)),isEdit=!!mv;
+   const qVal=mv?String(mv.qty):'',cVal=numInput(mv?mv.unit_cost:it.cost),dVal=mv?mv.date:day();
+   html+=`<div class="backdrop" onclick="if(event.target===this)closeDailyStock()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Daily stock"><div class="sheet-head"><b>${isEdit?'✏️ Edit stock':'➕ Add stock'} · ${esc(it.name)}</b><button class="sheet-close" aria-label="Close" onclick="closeDailyStock()">×</button></div><div class="edit">
+   <p class="small">In stock now: <b>${qtyStr(it.stock_qty)} ${base}</b>${isEdit?' (updating adjusts this automatically)':''}</p>
+   <div class="two"><label>${isEdit?'Qty':'Add qty'} (${base})<input id="dsq" type="number" inputmode="decimal" step="any" min="0" placeholder="Qty" value="${esc(qVal)}"></label><label>Cost ₹ / ${base}<input id="dsc" type="number" inputmode="decimal" step="any" min="0" value="${esc(cVal)}"></label></div>
+   <label>Date<input id="dsd" type="date" value="${esc(dVal)}" max="${day()}"></label>
+   <button class="go" style="width:100%" onclick="saveDailyStock()">${isEdit?'Update stock':'Save stock'}</button>
+   ${isEdit?`<button class="del" style="width:100%;margin-top:6px" onclick="delDailyStock('${mv.id}',this)">🗑️ Delete entry</button>`:''}
+   <button style="width:100%;margin-top:6px" onclick="closeDailyStock()">Cancel</button>
+   </div></div></div>`;
+  }
  }
+ return html;
+}
 
 /* ---------- analysis panel ---------- */
 function setAna(k){anaTab=k;anaOffset=0;draw()}
@@ -710,7 +740,7 @@ function draw(){
  const u=auth.user,nm=u?(u.name||String(u.email||'').split('@')[0]):'',av=nm?nm.trim()[0].toUpperCase():'👤';
  $('acct').innerHTML=`<span class="av" aria-hidden="true">${esc(av)}</span><span class="nm">${esc(nm?nm.split(' ')[0]:'Account')}</span>`;
  $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Donation:'💝',Items:'🍽️',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock'}[k]||k}</button>`).join('');
- document.body.classList.toggle('locked',!!(open||expOpen||acctOpen||gate));
+ document.body.classList.toggle('locked',!!(open||expOpen||dailyStockOpen||acctOpen||gate));
  $('sheetHost').innerHTML=acctOpen?acctSheet():'';
  renderUpdBar();
  $('view').innerHTML=views[tab]();
@@ -725,6 +755,7 @@ function onBack(){
  }
  if(acctOpen){acctOpen=false;draw();return}
  if(expOpen){closeExp();return}
+ if(dailyStockOpen){closeDailyStock();return}
  if(open){open=null;draw();return}
  if(last){last=null;draw();return}
  if(tab!=='Sell'){go('Sell');return}

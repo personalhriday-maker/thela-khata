@@ -555,6 +555,32 @@
     await reload();
   }
 
+  async function updateStockMove(moveId, qty, unitCost, date) {
+    var mv = state.stock_moves.filter(function (m) { return m.id === moveId && m.type === 'in' && !m.cancelled; })[0];
+    if (!mv) throw new Error('Stock entry not found.');
+    var it = state.items.filter(function (i) { return i.id === mv.item_id; })[0];
+    if (!it) throw new Error('Item not found.');
+    var t = now(), d = date || mv.date || today();
+    qty = roundQty(qty);
+    var delta = roundQty(qty - (Number(mv.qty) || 0));
+    var nextMove = Object.assign({}, mv, { qty: qty, unit_cost: unitCost, date: d, amount: Math.round(qty * unitCost) });
+    var nextItem = Object.assign({}, it, { cost: unitCost, stock_qty: roundQty((Number(it.stock_qty) || 0) + delta), updated_at: t });
+    await adapter.apply([{ op: 'upsert', table: 'stock_moves', row: nextMove }, { op: 'upsert', table: 'items', row: nextItem }]);
+    await reload();
+  }
+
+  async function deleteStockMove(moveId) {
+    var mv = state.stock_moves.filter(function (m) { return m.id === moveId && m.type === 'in' && !m.cancelled; })[0];
+    if (!mv) throw new Error('Stock entry not found.');
+    var it = state.items.filter(function (i) { return i.id === mv.item_id; })[0];
+    var ops = [{ op: 'upsert', table: 'stock_moves', row: Object.assign({}, mv, { cancelled: 1 }) }];
+    if (it) {
+      ops.push({ op: 'upsert', table: 'items', row: Object.assign({}, it, { stock_qty: roundQty((Number(it.stock_qty) || 0) - (Number(mv.qty) || 0)), updated_at: now() }) });
+    }
+    await adapter.apply(ops);
+    await reload();
+  }
+
   async function deleteItem(id) {
     var ops = [{ op: 'delete', table: 'items', id: id }];
     state.stock_moves.forEach(function (m) { if (m.item_id === id) ops.push({ op: 'delete', table: 'stock_moves', id: m.id }); });
@@ -752,6 +778,8 @@
     saveItem: saveItem,
     updateItemImage: updateItemImage,
     addStock: addStock,
+    updateStockMove: updateStockMove,
+    deleteStockMove: deleteStockMove,
     deleteItem: deleteItem,
     checkout: checkout,
     cancelSale: cancelSale,
