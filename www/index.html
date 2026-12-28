@@ -91,6 +91,18 @@ button:focus-visible,input:focus-visible{outline:3px solid #4f46e580;outline-off
 .updbar .ubtn{display:flex;gap:6px;flex:none}
 .updbar a{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:8px 12px}
 .updbar button{padding:8px 10px;border-radius:12px}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.bcount{font-size:12px;font-weight:700;background:#eef2ff;color:#3730a3;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.bcard{background:#f8f9fd;border:1px solid #e6e8f2;border-left:5px solid var(--c,#4f46e5);border-radius:16px;padding:10px 12px;margin-top:8px}
+.btop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btime{font-size:13px;font-weight:700;color:#4a5068}
+.bamt{font-size:20px;font-weight:800;white-space:nowrap}
+.bitems{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.bitem{font-size:13px;background:#fff;border:1px solid #e3e5f0;border-radius:99px;padding:2px 9px}
+.bwho{font-size:13px;color:#c9243f;font-weight:600;margin:0 0 6px}
+.bbot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.bcancel{font-size:13px;color:var(--red);border-color:#f3c6ce;background:#fff5f7;padding:6px 12px;border-radius:12px}
+.bcancel[data-sure]{background:var(--red);color:#fff;border-color:var(--red)}
 @media (prefers-reduced-motion:reduce){.big,.tile b,.totalbar,.pop,.sheet,.backdrop,.gate-card,.brand,.dots.bad{animation:none}#toast{transition:none}.dots i{transition:none}}
 </style></head><body>
 <header><h1 id="shop"></h1><div class="hright"><button id="acct" onclick="acctOpen=true;draw()" aria-label="Account and app lock"></button><span id="mode"></span></div></header>
@@ -505,7 +517,14 @@ Sell(){const st=S();
  if(last)return `<div class="box pop"><pre style="white-space:pre-wrap;font:inherit">${esc(receipt())}</pre><button class="go" onclick="go('Sell')">New bill</button></div>`;
  const t=totalPaise(),s=st.sales.filter(x=>x.date==day()&&!x.cancelled),sold={};
  s.forEach(x=>st.sale_items.filter(si=>si.sale_id==x.id).forEach(si=>{const k=si.name+(si.unit?' ('+si.unit+')':'');sold[k]=(sold[k]||0)+si.qty}));
- const log=`<div class="box"><b>Items sold today</b>${Object.entries(sold).sort((a,b)=>b[1]-a[1]).map(a=>row(esc(a[0]),qtyStr(a[1]))).join('')||'<p>Nothing sold yet.</p>'}</div><div class="box"><b>Today’s bills, newest first</b>${s.slice().sort((a,b)=>b.created_at-a.created_at).map(x=>row(`${new Date(x.created_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}<br><small>${esc(x.items)}</small>`,`${inr(x.total)} <span class="tag ${x.paid=='No'?'Udhaar':x.pay}">${x.paid=='No'?'Udhaar':x.pay}</span> <button aria-label="Cancel bill" onclick="del('${x.id}',this,'Sales')">✖</button>`)).join('')||'<p>Saved bills appear here.</p>'}</div>`;
+ const billsHtml=s.slice().sort((a,b)=>b.created_at-a.created_at).map(x=>{
+  const pCls=x.paid=='No'?'Udhaar':x.pay;
+  const pIcon={Cash:'💵',UPI:'📱',Udhaar:'📒'}[pCls]||'💰';
+  const tm=new Date(x.created_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  const chips=String(x.items||'').split(', ').filter(Boolean).map(it=>`<span class="bitem">${esc(it)}</span>`).join('');
+  return `<div class="bcard ${pCls}"><div class="btop"><span class="btime">🕒 ${tm} <small style="font-weight:500;color:#8189a8">#${esc(String(x.id).slice(-4))}</small></span><span class="bamt">${inr(x.total)}</span></div>${chips?`<div class="bitems">${chips}</div>`:''}${pCls==='Udhaar'&&x.who?`<div class="bwho">👤 ${esc(x.who)}</div>`:''}<div class="bbot"><span class="tag ${pCls}">${pIcon} ${pCls}</span><button class="bcancel" aria-label="Cancel bill" onclick="del('${x.id}',this,'Sales')">Cancel</button></div></div>`;
+ }).join('');
+ const log=`<div class="box"><b>Items sold today</b>${Object.entries(sold).sort((a,b)=>b[1]-a[1]).map(a=>row(esc(a[0]),qtyStr(a[1]))).join('')||'<p class="small">Nothing sold yet.</p>'}</div><div class="box"><div class="bhead"><b>🧾 Today’s bills, newest first</b><span class="bcount">${s.length} ${s.length===1?'bill':'bills'} · ${inr(sum(s,x=>x.total))}</span></div>${billsHtml||'<p class="empty">Saved bills will appear here.</p>'}</div>`;
  return `<div class="tile today"><span>Sold today (${s.length} bills)</span><b>${inr(sum(s,x=>x.total))}</b></div><div class="grid">${st.items.filter(i=>i.price>0).map(i=>{const base=esc(iBase(i)),stk=i.track_stock===0?'Not tracked':i.stock_qty>0?`${qtyStr(i.stock_qty)} ${base} left${i.unit?` (= ${stockSellTxt(i)})`:''}`:'Out of stock';return `<button onclick="add('${i.id}',1)">${i.img?`<img src="${esc(i.img)}" alt="">`:''}${esc(i.name)}<br>₹${moneyStr(i.price)}${i.unit?` <small style="font-size:11px">/ ${esc(i.unit)}</small>`:''}${cart[i.id]?` <span class="tag today">× ${qtyStr(cart[i.id])}</span>`:''}<span class="left ${i.stock_qty<=0&&i.track_stock===1?'out':''}">${stk}</span></button>`}).join('')}</div>
  <div class="box">${st.items.filter(i=>cart[i.id]).map(i=>`<div class="row"><span>${esc(i.name)} × ${qtyStr(cart[i.id])}${i.unit?' '+esc(i.unit):''}</span><span><button aria-label="Remove one" onclick="add('${i.id}',-1)">−</button> <b>${inr(Math.round(cart[i.id]*i.price))}</b></span></div>`).join('')}
  <div class="totalbar pop"><span>Total to take</span><b>${inr(t)}</b></div><div class="pay">${['Cash','UPI','Udhaar'].map(p=>`<button class="${p} ${p==pay?'on':''}" aria-pressed="${p==pay}" onclick="pay='${p}';draw()">${{Cash:'💵',UPI:'📱',Udhaar:'📒'}[p]} ${p}${p==pay?' ✓':''}</button>`).join('')}</div>
