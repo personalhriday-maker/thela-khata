@@ -122,6 +122,36 @@ const sum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)),0);
 const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]*i.price):0),0);
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 let toastT;function toast(m){const el=$('toast');if(!el)return;el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)}
+/* ---------- water-drop click sound (offline Web Audio) ---------- */
+let clickSound=true,audioCtx=null;
+function playDrop(){
+ if(!clickSound)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  const t=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type='sine';
+  osc.frequency.setValueAtTime(520,t);
+  osc.frequency.exponentialRampToValueAtTime(1180,t+0.065);
+  gain.gain.setValueAtTime(0.0001,t);
+  gain.gain.linearRampToValueAtTime(0.14,t+0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+0.085);
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  osc.start(t);osc.stop(t+0.09);
+ }catch(e){}
+}
+async function setClickSound(on){
+ clickSound=!!on;
+ try{await Store.setMeta('click_sound',clickSound?'1':'0')}catch(e){}
+ draw();
+ if(clickSound)playDrop();
+}
+document.addEventListener('click',e=>{
+ const el=e.target&&e.target.closest&&e.target.closest('button,a,[role="button"]');
+ if(!el||el.disabled)return;
+ playDrop();
+},true);
 /* ---------- developer credit ---------- */
 const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',upi:'9127460885@slc',version:'1.2.0'};
 /* ---------- app lock (4-digit PIN) + local Google account (works offline) ---------- */
@@ -561,6 +591,7 @@ Items(){const st=S();
 Settings(){return `<div class="box"><b>🏪 Shop</b><input id="sn" aria-label="Shop name" value="${esc(service().shop)}" placeholder="Shop name"><input id="su" aria-label="UPI ID" value="${esc(service().upi)}" placeholder="UPI ID (name@bank)"><button class="go" onclick="settings()">Save</button></div>
  <div class="box"><b>💾 Backup</b><p class="small">One file with all items, photos, bills, stock records, receipts, expenses and settings.</p><button class="go" style="width:100%" onclick="exportBackup()">⬇️ Export backup</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)"><button style="width:100%;margin-top:8px" onclick="$('importFile').click()">⬆️ Import backup</button><p class="small" id="backupMsg">${esc(backupMsg)}</p></div>
  <div class="box"><b>🔐 App lock &amp; account</b><p class="small">${auth.pin?'4-digit PIN lock is ON.':'4-digit PIN lock is OFF.'} ${auth.user?esc(auth.user.name||auth.user.email)+' is signed in.':'No Google account added.'}</p><button style="width:100%" onclick="acctOpen=true;draw()">Open account &amp; app lock</button></div>
+ <div class="box"><b>💧 Click sound</b><p class="small">Play a soft water-drop sound when you tap buttons.</p><div class="seg"><button type="button" class="${clickSound?'on':''}" onclick="setClickSound(true)">🔊 On</button><button type="button" class="${clickSound?'':'on'}" onclick="setClickSound(false)">🔇 Off</button></div></div>
  <div class="box"><b>🔄 App update</b><p class="small">Installed: v${esc(appInfo.version)}${appInfo.build?' (build '+esc(appInfo.build)+')':''}${appInfo.activeBuild?' · live update':''}</p><button style="width:100%" ${updChecking||updInstalling?'disabled':''} onclick="checkUpdate(true)">${updChecking?'Checking…':'Check for updates'}</button>${updStatus?`<p class="small">${esc(updStatus)}</p>`:''}${updInfo?(updInfo.isWebZip?`<button class="go" style="width:100%;margin-top:8px" ${updInstalling?'disabled':''} onclick="installWebUpdate()">${updInstalling?'Installing update…':'⚡ Install update v'+esc(updInfo.ver)}</button>`:`<a class="go" style="display:block;text-align:center;text-decoration:none;margin-top:8px;border-radius:14px" href="${esc(updInfo.url)}" target="_blank" rel="noopener">⬇️ Download v${esc(updInfo.ver)} APK</a>`):''}</div>`}
 };
 /* ---------- GitHub Releases update check + in-app live update ---------- */
@@ -681,5 +712,5 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape')gateBack();
 });
 $('view').textContent='Opening…';
-Store.init().then(async()=>{await loadAuth();await loadAppInfo();if(auth.pin)gate='lock';else if(!auth.user&&!auth.skip)gate='welcome';draw();renderGate();checkUpdate(false)}).catch(e=>{console.error(e);$('view').innerHTML='<div class="box"><b>Could not open the database.</b><br><small>'+esc(e&&e.message||e)+'</small></div>'});
+Store.init().then(async()=>{await loadAuth();try{const cs=await Store.getMeta('click_sound');if(cs==='0')clickSound=false}catch(e){}await loadAppInfo();if(auth.pin)gate='lock';else if(!auth.user&&!auth.skip)gate='welcome';draw();renderGate();checkUpdate(false)}).catch(e=>{console.error(e);$('view').innerHTML='<div class="box"><b>Could not open the database.</b><br><small>'+esc(e&&e.message||e)+'</small></div>'});
 </script></body></html>
