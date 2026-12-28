@@ -57,7 +57,6 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 #acct{display:flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px 4px 4px;border:2px solid #e3e5f0;font-size:13px;max-width:140px}
 #acct .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#6d5efc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;overflow:hidden}
 #acct .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.navby{font-size:9px;text-align:center;color:#8189a8;padding:4px 0 2px;line-height:1.2}
 .gate{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#eef2ff,#f4f5fb 55%,#fff);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
 .gate[hidden]{display:none}
 .gate-card{background:#fff;border-radius:26px;padding:22px 18px;width:100%;max-width:420px;text-align:center;box-shadow:0 14px 40px #4f46e526;animation:sheetUp .3s cubic-bezier(.2,.9,.25,1);margin:auto}
@@ -354,6 +353,7 @@ function setTrackStock(id,v){
 }
 async function paid(id,how){try{await Store.markPaid(id,how);draw();toast('Marked paid')}catch(e){alert('Not saved: '+(e.message||e))}}
 function edit(id){open=open==id?null:id;if(open){const it=S().items.find(x=>x.id===open);trackStock=it?(it.track_stock===0?0:1):1}draw()}
+function closeEdit(){open=null;draw()}
 async function item(id){
  const v=k=>$(k+id).value.trim(),n=v('n'),p=parseMoney(v('p')),c=parseMoney(v('c'));
  if(!n||isNaN(p)||p<0)return alert('Enter name and selling price.');
@@ -606,7 +606,7 @@ Items(){const st=S();
   </div>`};
  return `<div class="head" style="margin-top:4px"><b>🍽️ Items (${st.items.length})</b><button class="plus" aria-label="Add item" onclick="edit('new')">${open=='new'?'×':'+'}</button></div>
  ${st.items.map(i=>{const prof=profitUnit(i);return `<div class="box"><button class="card" aria-expanded="${open==i.id}" onclick="edit('${i.id}')">${i.img?`<img src="${esc(i.img)}" alt="">`:'<em>🍴</em>'}<span><b>${esc(i.name)}</b><br>₹${moneyStr(i.price)}${i.unit?` <small>/ ${esc(i.unit)}</small>`:''} ${i.price>0?`<small>Profit ₹${moneyStr(prof)}${i.unit?'/'+esc(i.unit):''}</small>`:'<small>Hidden</small>'}<br><small>Stock: ${i.track_stock===0?'Not tracked':qtyStr(i.stock_qty)+' '+esc(iBase(i))+' left'}${i.unit&&i.track_stock===1?` (= ${stockSellTxt(i)})`:''}</small></span>✏️</button></div>`}).join('')||'<div class="box empty">No items yet. Tap + to add your first item.</div>'}
- ${open?`<div class="backdrop" onclick="if(event.target===this)edit(open)"><div class="sheet" role="dialog" aria-modal="true" aria-label="Item"><div class="sheet-head"><b>${open=='new'?'➕ Add item':'✏️ Edit item'}</b><button class="sheet-close" aria-label="Close" onclick="edit(open)">×</button></div>${open=='new'?form({id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock}):form(st.items.find(x=>x.id===open)||{id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock})}</div></div>`:''}`},
+ ${open?`<div class="backdrop" onclick="if(event.target===this)closeEdit()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Item"><div class="sheet-head"><b>${open=='new'?'➕ Add item':'✏️ Edit item'}</b><button class="sheet-close" aria-label="Close" onclick="closeEdit()">×</button></div>${open=='new'?form({id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock}):form(st.items.find(x=>x.id===open)||{id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock})}</div></div>`:''}`},
 Settings(){return `<div class="box"><b>🏪 Shop</b><input id="sn" aria-label="Shop name" value="${esc(service().shop)}" placeholder="Shop name"><input id="su" aria-label="UPI ID" value="${esc(service().upi)}" placeholder="UPI ID (name@bank)"><button class="go" onclick="settings()">Save</button></div>
  <div class="box"><b>💾 Backup</b><p class="small">One file with all items, photos, bills, stock records, receipts, expenses and settings.</p><button class="go" style="width:100%" onclick="exportBackup()">⬇️ Export backup</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)"><button style="width:100%;margin-top:8px" onclick="$('importFile').click()">⬆️ Import backup</button><p class="small" id="backupMsg">${esc(backupMsg)}</p></div>
  <div class="box"><b>🔐 App lock &amp; account</b><p class="small">${auth.pin?'4-digit PIN lock is ON.':'4-digit PIN lock is OFF.'} ${auth.user?esc(auth.user.name||auth.user.email)+' is signed in.':'No Google account added.'}</p><button style="width:100%" onclick="acctOpen=true;draw()">Open account &amp; app lock</button></div>
@@ -693,7 +693,7 @@ function draw(){
  $('shop').textContent=service().shop;$('mode').textContent=Store.isNative?'On phone':'Preview';
  const u=auth.user,nm=u?(u.name||String(u.email||'').split('@')[0]):'',av=nm?nm.trim()[0].toUpperCase():'👤';
  $('acct').innerHTML=`<span class="av" aria-hidden="true">${esc(av)}</span><span class="nm">${esc(nm?nm.split(' ')[0]:'Account')}</span>`;
- $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Donation:'💝',Items:'🍽️',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock'}[k]||k}</button>`).join('')+`<div class="navby">by ${esc(DEV.name)}</div>`;
+ $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Donation:'💝',Items:'🍽️',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock'}[k]||k}</button>`).join('');
  document.body.classList.toggle('locked',!!(open||expOpen||acctOpen||gate));
  $('sheetHost').innerHTML=acctOpen?acctSheet():'';
  renderUpdBar();
