@@ -518,7 +518,7 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  <div class="chips">${chips.map(c=>`<button onclick="$('what').value=this.textContent">${c}</button>`).join('')}</div>
  <input id="what" placeholder="Item" value="${esc(wv)}"><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹" value="${esc(av)}"><button class="go" style="width:100%" onclick="expense()">${o?'Update':'Save'}</button>${expOpen?'<button style="width:100%;margin-top:6px" onclick="closeExp()">Cancel</button>':''}</div>${expOpen?'</div></div>':''}
  ${list.slice(0,50).map(x=>`<div class="box">${row(`<b>${esc(x.what)}</b><br>${x.kind==='fixed'?`<span class="tag UPI">🔁 Fixed · ${x.freq==='day'?'every day':'every month'}</span>`:'<span class="tag today">📅 Daily</span>'}<br><small>${x.kind==='fixed'?'From '+fmtDate(x.date):fmtDate(x.date)}</small>`,`${inr(x.amount)}${x.kind==='fixed'?`<br><small>${x.freq==='day'?'per day':'per month'}</small>`:''}<br><button aria-label="Edit" onclick="fix('${x.id}')">✏️</button> <button aria-label="Delete" onclick="del('${x.id}',this,'Expenses')">🗑️</button>`)}</div>`).join('')}`},
-Donation(){const st=S(),upi=donUpi(),list=(st.donations||[]).slice().sort((a,b)=>(b.created_at-a.created_at)||String(b.id).localeCompare(String(a.id))),total=sum(list,x=>x.amount);
+Donation(){const st=S(),upi=donUpi(),list=(st.donations||[]).slice().sort((a,b)=>(b.created_at-a.created_at)||String(b.id).localeCompare(String(a.id)));
  return `<div class="tile today"><span>💝 Support StallSathi</span><b>Thank you!</b></div>
  <div class="box"><b>Why donate?</b><p class="small">StallSathi is free and works offline. There are no ads and no monthly fee. If this app helps your shop, you can send a small donation to the maker. It is your choice. All features work the same without a donation.</p></div>
  <div class="box dev"><b>👨‍💻 Maker</b>
@@ -532,7 +532,6 @@ Donation(){const st=S(),upi=donUpi(),list=(st.donations||[]).slice().sort((a,b)=
   <div id="donQr" class="qrbox"></div>
   <p class="small" style="text-align:center">Scan this QR with any UPI app (GPay, PhonePe, Paytm) and send any amount.</p>
  </div>
- <div class="tile today"><span>Total donations received (${list.length})</span><b>${inr(total)}</b></div>
  <div class="box"><b>➕ Add a donation you received</b><p class="small">The app works offline, so it cannot see your bank. When someone donates, add their name and amount here.</p><input id="donName" placeholder="Donor name" aria-label="Donor name"><div class="two"><label>Amount ₹<input id="donAmt" type="number" inputmode="decimal" placeholder="Amount"></label><label>Date<input id="donDate" type="date" value="${day()}" max="${day()}"></label></div><button class="go" style="width:100%" onclick="addDonation()">Save donation</button></div>
  <div class="box"><b>🏅 Donation dashboard</b>${list.map(x=>`<div class="row"><span><b>${esc(x.name)}</b><br><small>${fmtDate(x.date)}</small></span><b>${inr(x.amount)} <button aria-label="Delete donation" onclick="delDonation('${x.id}',this)">🗑️</button></b></div>`).join('')||'<p class="small">No donations yet.</p>'}</div>`},
 Settings(){const st=S();
