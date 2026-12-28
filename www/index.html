@@ -118,7 +118,7 @@ const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 let toastT;function toast(m){const el=$('toast');if(!el)return;el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)}
 /* ---------- developer credit ---------- */
-const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',version:'1.0.0'};
+const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',version:'1.1.0'};
 /* ---------- app lock (4-digit PIN) + local Google account (works offline) ---------- */
 let auth={pin:null,user:null,skip:false},gate=null,gatePin='',gateFirst='',gateErr='',gateBusy=false,gateOrigin='setup',gateNext='',bgAt=0,guard={pinN:0,pinT:0,mailN:0,mailT:0},guardTimer=null;
 const waitLeft=t=>Math.max(0,Math.ceil((t-Date.now())/1000));

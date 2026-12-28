@@ -219,7 +219,7 @@ Start with `internal` or `alpha`. Change it to `production` only after Play give
 The workflow automatically:
 - copies the latest `www/` into the Android project (`npx cap sync android`);
 - picks a new **versionCode** (minutes since 1 Jan 2020, always increasing);
-- reads **versionName** from `package.json` (`"version": "1.0.0"`);
+- reads **versionName** from `package.json` (`"version": "1.1.0"`);
 - builds a signed release `.aab` with the upload key;
 - uploads it to Play with the release notes "Bug fixes and improvements."
 

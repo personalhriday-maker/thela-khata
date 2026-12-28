@@ -10,7 +10,10 @@ on:
       - 'README.md'
       - 'PRIVACY.md'
       - 'docs/**'
+      - 'store-assets/**'
       - '.gitignore'
+      - 'CLAUDE.md'
+      - 'PROMPT.md'
   workflow_dispatch:
     inputs:
       track:
@@ -89,7 +92,7 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
 
       - name: Build signed release bundle (.aab)
         env:
@@ -102,6 +105,10 @@ jobs:
           ./gradlew bundleRelease --no-daemon \
             -PversionCode=${{ steps.ver.outputs.code }} \
             -PversionName=${{ steps.ver.outputs.name }}
+
+      - name: Remove the keystore from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
 
       - name: Keep the .aab as a download (artifact)
         uses: actions/upload-artifact@v4
@@ -116,7 +123,7 @@ jobs:
           printf "Bug fixes and improvements.\n" > "release-notes/${{ steps.ver.outputs.code }}.txt"
 
       - name: Upload to Google Play
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.thelakhata.app
