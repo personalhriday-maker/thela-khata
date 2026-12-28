@@ -140,7 +140,7 @@ function guardTick(){
 }
 function guardStart(){guardApply();if(gWait()&&!guardTimer)guardTimer=setInterval(guardTick,500)}
 async function pinMiss(msg){
- if(gate==='lock'){
+ if(gate==='lock'||gate==='pincur'){
   guard.pinN++;if(guard.pinN>=5){guard.pinN=0;guard.pinT=Date.now()+30000;await saveGuard();pinFail(gPinTxt());guardStart();return}
   await saveGuard();pinFail(msg+' '+(5-guard.pinN===1?'1 try left.':(5-guard.pinN)+' tries left.'));return;
  }
@@ -180,9 +180,9 @@ async function gateSubmit(){
   }
   if(gate==='pincur'){
    const h=auth.pin?await hashPin(pin,auth.pin.salt):'';
-   if(!auth.pin||h!==auth.pin.hash){gateBusy=false;pinFail('Wrong PIN. Try again.');return}
+   if(!auth.pin||h!==auth.pin.hash){gateBusy=false;await pinMiss('Wrong PIN. Try again.');return}
    gateBusy=false;
-   if(gateNext==='off'){await clearPin();closeGate();toast('App lock is off');return}
+   if(guard.pinN){guard.pinN=0;await saveGuard()}
    if(gateNext==='google'){openGate('google','app');return}
    openGate('pinnew','app');return;
   }
