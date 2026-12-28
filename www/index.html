@@ -123,6 +123,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #4f46e580;outline-off
 .confirm-btns button{flex:1;padding:12px 0;font-size:17px;font-weight:700;border-radius:14px;color:#fff;border:0}
 .confirm-yes{background:#d92d4b}
 .confirm-no{background:#087f5b}
+.img-pick{display:flex;align-items:center;gap:12px;background:#f8f9fd;border:1px solid #e6e8f2;border-radius:14px;padding:10px;margin:8px 0}
+.img-pick img,.img-pick .img-ph{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;background:#eef0f7;display:grid;place-items:center;font-size:26px}
+.img-pick .img-acts{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.img-pick .img-btn{display:inline-block;padding:8px 12px;border-radius:12px;border:2px solid #d7daea;background:#fff;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.img-pick .img-rm{padding:8px 10px;font-size:13px;border-radius:12px;color:var(--red);border-color:#f3c6ce;background:#fff5f7}
 @media (prefers-reduced-motion:reduce){.big,.tile b,.totalbar,.pop,.sheet,.backdrop,.gate-card,.brand,.dots.bad{animation:none}#toast{transition:none}.dots i{transition:none}}
 </style></head><body>
 <header><h1 id="shop"></h1><div class="hright"><button id="acct" onclick="acctOpen=true;draw()" aria-label="Account and app lock"></button><span id="mode"></span></div></header>
@@ -149,7 +154,7 @@ const plu=(u,q)=>{u=String(u||'');if(!u)return '';if(Math.abs((Number(q)||0)-1)<
 const oneU=u=>{u=String(u||'');if(/^pcs$/i.test(u))return 'pc';if(/^nos$/i.test(u))return 'no';if(/ss$/i.test(u))return u;if(/(s|x|z|ch|sh)$/i.test(u)&&u.length>2)return u.replace(/(es|s)$/i,'');return u};
 const stockSellTxt=i=>i.unit?`${stockSell(i)} ${plu(i.unit,stockSell(i))}`:'';
 const service=()=>Store.setting();
-let open=null,pick=day(),tab='Sell',cart={},pay='Cash',last=null,ed=null,expOpen=false,dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false;
+let open=null,pick=day(),tab='Sell',cart={},pay='Cash',last=null,ed=null,expOpen=false,dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null;
 const set=()=>service();
 const sum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)),0);
 const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]*i.price):0),0);
@@ -370,25 +375,28 @@ function setTrackStock(id,v){
  trackStock=v==='yes'?1:0;
  const wrap=$('tsf'+id);if(wrap)wrap.style.display=trackStock===1?'':'none';
  const box=wrap&&wrap.closest('.edit');
- if(box)box.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.ts===String(trackStock)));
+ if(box)box.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.ts===(trackStock===1?'yes':'no')));
  profitHint(id);
 }
 async function paid(id,how){try{await Store.markPaid(id,how);draw();toast('Marked paid')}catch(e){alert('Not saved: '+(e.message||e))}}
-function edit(id){open=open==id?null:id;if(open){const it=S().items.find(x=>x.id===open);trackStock=it?(it.track_stock===0?0:1):1}draw()}
-function closeEdit(){open=null;draw()}
+function edit(id){open=open==id?null:id;newItemImg=null;if(open){const it=S().items.find(x=>x.id===open);trackStock=it?(it.track_stock===0?0:1):1}draw()}
+function closeEdit(){open=null;newItemImg=null;draw()}
 async function item(id){
- const v=k=>$(k+id).value.trim(),n=v('n'),p=parseMoney(v('p')),c=parseMoney(v('c'));
+ const v=k=>$(k+id)?$(k+id).value.trim():'',n=v('n'),p=parseMoney(v('p')),c=parseMoney(v('c'));
  if(!n||isNaN(p)||p<0)return alert('Enter name and selling price.');
  if(isNaN(c)||c<0)return alert('Enter cost price.');
- let o=0,base='pcs',unit='',pack=1;
+ const old=id?S().items.find(x=>x.id===id):null;
+ let o=old?(Number(old.opening_qty)||0):0,base='pcs',unit=v('v'),pack=1;
+ if(unit.length>16)return alert('Selling unit name is too long (e.g. plate, packet).');
  if(trackStock===1){
-  o=parseQty(v('o')===''?'0':v('o'));base=v('u')||'pcs';unit=v('v');
-  if(isNaN(o)||o<0)return alert('Opening stock must be 0 or more.');
+  base=v('u')||'pcs';
   if(base.length>12)return alert('Stock unit name is too long (e.g. pcs, nos, kg).');
   if(unit){const k=parseQty(v('k'));if(!(k>0))return alert('Enter how many '+base+' are in 1 '+unit+'.');pack=k}
-  if(unit.length>16)return alert('Selling unit name is too long (e.g. plate, packet).');
  }
- try{await Store.saveItem({id,name:n,price:p,cost:c,openingQty:o,pack,unit,baseUnit:base,track_stock:trackStock});open=null;draw();toast('Item saved')}
+ const saveCost=(trackStock===1&&unit&&pack>0)?Math.round(c/pack):c;
+ const payload={id,name:n,price:p,cost:saveCost,openingQty:o,pack,unit,baseUnit:base,track_stock:trackStock};
+ if(!id&&newItemImg)payload.img=newItemImg;
+ try{await Store.saveItem(payload);open=null;newItemImg=null;draw();toast('Item saved')}
  catch(e){alert('Not saved: '+(e.message||e))}
 }
 let confirmFn=null;
@@ -409,21 +417,30 @@ function del(id,b,sheet='Items'){
   }catch(e){alert('Not deleted: '+(e.message||e))}
  });
 }
-function photo(id,el){const file=el.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,160,160);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);Store.updateItemImage(id,c.toDataURL('image/jpeg',.7)).then(()=>draw()).catch(e=>alert('Not saved: '+(e.message||e)))};im.onerror=()=>alert('This photo could not be opened. Try a JPG or PNG.');im.src=r.result};r.readAsDataURL(file)}
+function showItemImgPreview(id,url){
+ const pv=$('imgpv'+id);if(!pv)return;
+ pv.innerHTML=url?`<img src="${esc(url)}" alt="">`:'<span class="img-ph">🍴</span>';
+ const rm=$('imgrm'+id);if(rm)rm.style.display=url?'':'none';
+}
+function clearItemImg(id){
+ if(id){Store.updateItemImage(id,null).then(()=>{showItemImgPreview(id,null);toast('Photo removed')}).catch(e=>alert('Not saved: '+(e.message||e)))}
+ else{newItemImg=null;showItemImgPreview('',null)}
+}
+function photo(id,el){const file=el.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,160,160);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);const data=c.toDataURL('image/jpeg',.7);if(id){Store.updateItemImage(id,data).then(()=>{showItemImgPreview(id,data);toast('Photo saved')}).catch(e=>alert('Not saved: '+(e.message||e)))}else{newItemImg=data;showItemImgPreview('',data);toast('Photo added')}};im.onerror=()=>alert('This photo could not be opened. Try a JPG or PNG.');im.src=r.result};r.readAsDataURL(file)}
 async function settings(){try{await Store.saveSettings($('sn').value,$('su').value.trim());draw();toast('Shop saved')}catch(e){alert('Not saved: '+(e.message||e))}}
 function profitHint(id){
  const p=parseMoney($('p'+id).value),c=parseMoney($('c'+id).value),el=$('pf'+id);if(!el)return;
  const wrap=$('tsf'+id),tracked=!wrap||wrap.style.display!=='none';
  const base=($('u'+id)?$('u'+id).value.trim():'')||'pcs';
- const s=tracked&&$('v'+id)?$('v'+id).value.trim():'',k=tracked&&$('k'+id)?parseQty($('k'+id).value):NaN,pack=s&&k>0?k:1;
- if($('pl'+id))$('pl'+id).textContent='for 1 '+oneU(s||base);
- if($('cl'+id))$('cl'+id).textContent='for 1 '+oneU(base);
+ const s=$('v'+id)?$('v'+id).value.trim():'';
+ const uLabel=s||(tracked?base:'item');
+ if($('pl'+id))$('pl'+id).textContent='for 1 '+oneU(uLabel);
+ if($('cl'+id))$('cl'+id).textContent='for 1 '+oneU(uLabel);
  if($('ul'+id))$('ul'+id).textContent=s||'sold unit';
  if($('bl'+id))$('bl'+id).textContent=base;
- if(!tracked){if($('pl'+id))$('pl'+id).textContent='per item';if($('cl'+id))$('cl'+id).textContent='each';}
  if(isNaN(p)||isNaN(c)||p<0||c<0){el.textContent='—';return}
- const unitCost=tracked?pack*c:c,d=p-Math.round(unitCost);
- el.textContent=inr(d)+(tracked?' per '+oneU(s||base):' on each one')+(unitCost>0?' ('+Math.round(d/unitCost*100)+'% on cost)':'');
+ const d=p-c;
+ el.textContent=inr(d)+' per '+oneU(uLabel)+(c>0?' ('+Math.round(d/c*100)+'% on cost)':'');
 }
 const at=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x},fmt=(x,o)=>x.toLocaleDateString('en-IN',o);
 const fmtDate=d=>{const x=at(d,0);return isNaN(x)?String(d):fmt(x,{day:'numeric',month:'short'})};
@@ -460,7 +477,7 @@ function importBackup(input){
    if(!obj||['thela-khata','stallkhata','stallsathi'].indexOf(obj.app)<0||!obj.data)throw new Error('This is not a StallSathi backup file.');
    if(!confirm('Import backup? This will replace all current data on this phone with the backup.')){input.value='';return}
    await Store.importData(obj);
-    last=null;open=null;ed=null;cart={};expDraft=null;expKind='daily';expFreq='month';pick=day();anaOffset=0;trackStock=1;
+    last=null;open=null;ed=null;dailyStockOpen=null;newItemImg=null;cart={};expDraft=null;expKind='daily';expFreq='month';pick=day();anaOffset=0;trackStock=1;
    backupMsg='Backup imported.';
    draw();
   }catch(e){alert('Could not import: '+(e.message||e))}
@@ -505,11 +522,11 @@ function dailyStockView(st){
   return Object.values(map).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created_at-a.created_at));
  };
  html+=items.map(i=>{
-  const base=esc(iBase(i)),unit=i.unit?` (${esc(i.unit)})`:'';
+  const base=esc(iBase(i)),sellU=esc(oneU(iSell(i))),eqTxt=i.unit?` (= ${esc(stockSellTxt(i))})`:'';
   const list=groupByDate(movesByItem[i.id]||[]);
   const hist=list.length?`<div class="ds-hist"><small class="small" style="font-weight:700">Recent stock added</small>${list.slice(0,5).map(m=>`<div class="ds-ent"><span><b>+${qtyStr(m.qty)} ${base}</b> · ${inr(m.unit_cost)}/${esc(oneU(base))}<br><small>${fmtDate(m.date)} · Total ${inr(m.amount)}</small></span><button type="button" onclick="openDailyStock('${i.id}','${m.id}')">✏️ Edit</button></div>`).join('')}</div>`:'';
   return `<div class="box acc-item">
-  <div class="row" style="border-bottom:0"><span><b>${esc(i.name)}${unit}</b><br><small>In stock: ${qtyStr(i.stock_qty)} ${base} · Cost ${inr(i.cost)}/${esc(oneU(base))} · Sell ${inr(i.price)}${unit}</small></span><b class="${i.stock_qty<0?'red':''}">${qtyStr(i.stock_qty)} ${base}</b></div>
+  <div class="row" style="border-bottom:0"><span><b>${esc(i.name)}</b><br><small>In stock: ${qtyStr(i.stock_qty)} ${base}${eqTxt}<br>Cost ${inr(i.cost)}/${esc(oneU(base))}${i.unit?` (${inr(soldCost(i))}/${sellU})`:''} · Sell ${inr(i.price)}/${sellU}</small></span><b class="${i.stock_qty<0?'red':''}">${qtyStr(i.stock_qty)} ${base}</b></div>
   <button class="go" style="width:100%;margin-top:8px" onclick="openDailyStock('${i.id}')">+ Add stock</button>
   ${hist}
   </div>`;
@@ -519,10 +536,10 @@ function dailyStockView(st){
   const rawMv=dailyStockOpen.moveId?(st.stock_moves||[]).find(m=>m.id===dailyStockOpen.moveId&&m.type==='in'&&!m.cancelled):null;
   const mv=rawMv?groupByDate((movesByItem[rawMv.item_id]||[]).filter(m=>m.date===rawMv.date))[0]:null;
   if(it){
-   const base=esc(iBase(it)),isEdit=!!mv;
+   const base=esc(iBase(it)),isEdit=!!mv,eqTxt=it.unit?` (= ${esc(stockSellTxt(it))})`:'';
    const qVal=mv?String(mv.qty):'',cVal=numInput(mv?mv.unit_cost:it.cost),dVal=mv?mv.date:day();
    html+=`<div class="backdrop" onclick="if(event.target===this)closeDailyStock()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Daily stock"><div class="sheet-head"><b>${isEdit?'✏️ Edit stock':'+ Add stock'} · ${esc(it.name)}</b><button class="sheet-close" aria-label="Close" onclick="closeDailyStock()">×</button></div><div class="edit">
-   <p class="small">In stock now: <b>${qtyStr(it.stock_qty)} ${base}</b>${isEdit?' (updating adjusts this automatically)':''}</p>
+   <p class="small">In stock now: <b>${qtyStr(it.stock_qty)} ${base}${eqTxt}</b>${isEdit?' (updating adjusts this automatically)':''}</p>
    <div class="two"><label>${isEdit?'Qty':'Add qty'} (${base})<input id="dsq" type="number" inputmode="decimal" step="any" min="0" placeholder="Qty" value="${esc(qVal)}"></label><label>Cost ₹ / ${base}<input id="dsc" type="number" inputmode="decimal" step="any" min="0" value="${esc(cVal)}"></label></div>
    <label>Date<input id="dsd" type="date" value="${esc(dVal)}" max="${day()}"></label>
    <button class="go" style="width:100%" onclick="saveDailyStock()">${isEdit?'Update stock':'Save stock'}</button>
@@ -654,12 +671,20 @@ Donation(){const upi=donUpi();
 Items(){const st=S();
  const profitHintText=i=>{const d=profitUnit(i),uc=soldCost(i);return inr(d)+(i.track_stock!==0?((i.unit?' per '+esc(i.unit):'')+(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':'')):(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':''))};
  const form=i=>{
-  const base=i.id?iBase(i):'pcs',unit=i.id?i.unit:'',pack=i.id&&i.unit?iPack(i):1,sell=i.id?iSell(i):(base||'pcs'),ts=trackStock;
+  const base=i.id?iBase(i):'pcs',unit=i.id?i.unit:'',pack=i.id&&i.unit?iPack(i):1,ts=trackStock,sell=unit||(ts===1?base:'item'),img=i.id?i.img:newItemImg,dispCost=i.id?soldCost(i):0;
   return `<div class="edit">
+   <div class="img-pick">
+    <div id="imgpv${i.id}">${img?`<img src="${esc(img)}" alt="">`:'<span class="img-ph">🍴</span>'}</div>
+    <div class="img-acts">
+     <label class="img-btn">📷 ${img?'Change photo':'Add photo'}<input type="file" accept="image/*" style="display:none" onchange="photo('${i.id}',this)"></label>
+     <button type="button" id="imgrm${i.id}" class="img-rm" style="${img?'':'display:none'}" onclick="clearItemImg('${i.id}')">Remove</button>
+    </div>
+   </div>
    <label>Item name<input id="n${i.id}" value="${esc(i.name)}" placeholder="e.g. Chai, Momo, Chicken roll" oninput="profitHint('${i.id}')"></label>
+   <label>Sold in (leave empty to sell by stock unit)<input id="v${i.id}" value="${esc(unit)}" placeholder="e.g. plate, packet - or leave empty" oninput="profitHint('${i.id}')"></label>
    <div class="two">
-    <label>Sell price ₹ <small id="pl${i.id}">${ts===1?'for 1 '+esc(oneU(sell)):'per item'}</small><input id="p${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(i.price)):''}" oninput="profitHint('${i.id}')"></label>
-    <label>Cost price ₹ <small id="cl${i.id}">${ts===1?'for 1 '+esc(oneU(base)):'each'}</small><input id="c${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(i.cost)):''}" oninput="profitHint('${i.id}')"></label>
+    <label>Sell price ₹ <small id="pl${i.id}">for 1 ${esc(oneU(sell))}</small><input id="p${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(i.price)):''}" oninput="profitHint('${i.id}')"></label>
+    <label>Cost price ₹ <small id="cl${i.id}">for 1 ${esc(oneU(sell))}</small><input id="c${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(dispCost)):''}" oninput="profitHint('${i.id}')"></label>
    </div>
    <div class="seg" aria-label="Record in stock">
     <button type="button" data-ts="yes" class="${ts===1?'on':''}" onclick="setTrackStock('${i.id}','yes')">✅ Record in stock</button>
@@ -668,13 +693,10 @@ Items(){const st=S();
    <div id="tsf${i.id}" style="${ts===1?'':'display:none'}">
     <label>Stock counted in (pcs / nos / cups)<input id="u${i.id}" value="${esc(base)}" placeholder="pcs" oninput="profitHint('${i.id}')"></label>
     <div class="chips">${['pcs','nos','kg','g','ltr','ml','cups'].map(x=>`<button type="button" onclick="$('u${i.id}').value='${x}';profitHint('${i.id}')">${x}</button>`).join('')}</div>
-    <label>${i.id?`Opening stock <small>(stock now: ${qtyStr(i.stock_qty)} ${esc(base)})</small>`:'How many in stock now?'}<input id="o${i.id}" type="number" inputmode="decimal" step="any" min="0" value="${i.id?esc(qtyStr(i.opening_qty)):'0'}"></label>
-    <label>Sold in (leave empty to sell by stock unit)<input id="v${i.id}" value="${esc(unit)}" placeholder="e.g. plate, packet - or leave empty" oninput="profitHint('${i.id}')"></label>
     <label>1 <span id="ul${i.id}">${esc(unit||'sold unit')}</span> = how many <span id="bl${i.id}">${esc(base)}</span>?<input id="k${i.id}" type="number" inputmode="decimal" step="any" min="0" value="${unit?esc(qtyStr(pack)):''}" placeholder="e.g. 6" oninput="profitHint('${i.id}')"></label>
     <p class="small">Momo: stock in <b>pcs</b>, sold in <b>plate</b>, 1 plate = 6 pcs.<br>Chai: stock in <b>cups</b>, leave "Sold in" empty.</p>
    </div>
    <div class="hl"><span class="small">Live profit</span><br><b id="pf${i.id}">${i.id?profitHintText(i):'—'}</b></div>
-   ${i.id?`<label>📷 Photo<input type="file" accept="image/*" onchange="photo('${i.id}',this)"></label>`:''}
    <button class="go" onclick="item('${i.id}')">Save</button>
    ${i.id?`<button class="del" onclick="del('${i.id}',this)">🗑️ Delete</button>`:''}
   </div>`};

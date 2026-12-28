@@ -529,7 +529,8 @@
       stockQty = trackStock === 1 ? openQty : 0;
       if (trackStock === 1 && openQty > 0) ops.push({ op: 'upsert', table: 'stock_moves', row: { id: 'SM_open_' + nid, item_id: nid, date: today(), type: 'open', qty: openQty, unit_cost: cost, unit_price: 0, amount: Math.round(openQty * cost), ref_id: nid, note: 'Opening stock', cancelled: 0, created_at: t } });
     }
-    var item = { id: nid, name: String(input.name), price: price, cost: cost, img: old ? old.img : null, opening_qty: openQty, stock_qty: stockQty, created_at: old ? old.created_at : t, updated_at: t, pack: pack, unit: sellUnit, base_unit: baseUnit, track_stock: trackStock };
+    var imgVal = (input.img !== undefined) ? input.img : (old ? old.img : null);
+    var item = { id: nid, name: String(input.name), price: price, cost: cost, img: imgVal, opening_qty: openQty, stock_qty: stockQty, created_at: old ? old.created_at : t, updated_at: t, pack: pack, unit: sellUnit, base_unit: baseUnit, track_stock: trackStock };
     ops.push({ op: 'upsert', table: 'items', row: item });
     await adapter.apply(ops);
     await reload();
