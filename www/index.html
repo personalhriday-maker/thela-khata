@@ -102,6 +102,17 @@ button:focus-visible,input:focus-visible{outline:3px solid #4f46e580;outline-off
 .bbot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
 .bcancel{font-size:13px;color:var(--red);border-color:#f3c6ce;background:#fff5f7;padding:6px 12px;border-radius:12px}
 .bcancel[data-sure]{background:var(--red);color:#fff;border-color:var(--red)}
+.don-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:10px 0;border-bottom:1px solid #eef0f7}
+.don-row:last-child{border-bottom:0;padding-bottom:2px}
+.don-lbl{display:inline-flex;align-items:center;gap:8px;flex:none;color:#4a5068;font-size:15px}
+.don-val{font-weight:700;color:var(--ink);overflow-wrap:anywhere;word-break:break-word;min-width:0;text-align:right;flex:1 1 auto}
+.don-val a{color:var(--blue);font-weight:700;text-decoration:none}
+.don-ico{width:20px;height:20px;flex:none;display:block}
+.don-qrwrap{display:flex;justify-content:center;margin:14px auto 8px}
+.don-qrwrap .qrbox{margin:0;padding:12px;background:#fff;border:1px solid #e6e8f2;border-radius:18px;max-width:100%;display:flex;justify-content:center;align-items:center}
+.don-qrwrap .qrbox img,.don-qrwrap .qrbox canvas{max-width:100%!important;height:auto!important;display:block}
+@media (max-width:460px){.don-row{flex-direction:column;align-items:flex-start;gap:3px}.don-val{text-align:left;width:100%}}
+@media (min-width:720px){.don-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.don-cols .box{margin-bottom:0}}
 @media (prefers-reduced-motion:reduce){.big,.tile b,.totalbar,.pop,.sheet,.backdrop,.gate-card,.brand,.dots.bad{animation:none}#toast{transition:none}.dots i{transition:none}}
 </style></head><body>
 <header><h1 id="shop"></h1><div class="hright"><button id="acct" onclick="acctOpen=true;draw()" aria-label="Account and app lock"></button><span id="mode"></span></div></header>
@@ -564,18 +575,23 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  <input id="what" placeholder="Item" value="${esc(wv)}"><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹" value="${esc(av)}"><button class="go" style="width:100%" onclick="expense()">${o?'Update':'Save'}</button>${expOpen?'<button style="width:100%;margin-top:6px" onclick="closeExp()">Cancel</button>':''}</div>${expOpen?'</div></div>':''}
  ${list.slice(0,50).map(x=>`<div class="box">${row(`<b>${esc(x.what)}</b><br>${x.kind==='fixed'?`<span class="tag UPI">🔁 Fixed · ${x.freq==='day'?'every day':'every month'}</span>`:'<span class="tag today">📅 Daily</span>'}<br><small>${x.kind==='fixed'?'From '+fmtDate(x.date):fmtDate(x.date)}</small>`,`${inr(x.amount)}${x.kind==='fixed'?`<br><small>${x.freq==='day'?'per day':'per month'}</small>`:''}<br><button aria-label="Edit" onclick="fix('${x.id}')">✏️</button> <button aria-label="Delete" onclick="del('${x.id}',this,'Expenses')">🗑️</button>`)}</div>`).join('')}`},
 Donation(){const upi=donUpi();
+ const icoIg=`<svg class="don-ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f58529"/><stop offset="45%" stop-color="#dd2a7b"/><stop offset="100%" stop-color="#515bd4"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#igGrad)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="15.7" cy="8.3" r="1" fill="#fff"/></svg>`;
+ const icoMail=`<svg class="don-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#4f46e5"/><path d="M3.5 6.5l8.5 6.2 8.5-6.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const icoUser=`<svg class="don-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="#4f46e5"/><path d="M5 19.2c0-3.2 3.1-5.2 7-5.2s7 2 7 5.2" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/></svg>`;
  return `<div class="tile today"><span>💝 Support StallSathi</span><b>Thank you!</b></div>
  <div class="box"><b>Why donate?</b><p class="small">StallSathi is free and works offline. There are no ads and no monthly fee. If this app helps your shop, you can send a small donation to the maker. It is your choice. All features work the same without a donation.</p></div>
- <div class="box dev"><b>👨‍💻 Maker</b>
-  <div class="row"><span>Name</span><b>${esc(DEV.name)}</b></div>
-  ${DEV.insta?`<div class="row"><span>📸 Instagram</span><a href="https://www.instagram.com/${esc(DEV.insta)}/" target="_blank" rel="noopener">@${esc(DEV.insta)}</a></div>`:''}
-  <div class="row"><span>✉️ Support email</span><a href="mailto:${esc(DEV.email)}">${esc(DEV.email)}</a></div>
- </div>
- <div class="box"><b>💳 Donate by UPI</b>
-  <div class="row"><span>UPI ID</span><b style="overflow-wrap:anywhere">${esc(upi)}</b></div>
-  <button style="width:100%" onclick="copyUpi()">📋 Copy UPI ID</button>
-  <div id="donQr" class="qrbox"></div>
-  <p class="small" style="text-align:center">Scan this QR with any UPI app (GPay, PhonePe, Paytm) and send any amount.</p>
+ <div class="don-cols">
+  <div class="box dev"><b>👨‍💻 Maker</b>
+   <div class="don-row"><span class="don-lbl">${icoUser}Name</span><span class="don-val">${esc(DEV.name)}</span></div>
+   ${DEV.insta?`<div class="don-row"><span class="don-lbl">${icoIg}Instagram</span><span class="don-val"><a href="https://www.instagram.com/${esc(DEV.insta)}/" target="_blank" rel="noopener">@${esc(DEV.insta)}</a></span></div>`:''}
+   <div class="don-row"><span class="don-lbl">${icoMail}Support email</span><span class="don-val"><a href="mailto:${esc(DEV.email)}">${esc(DEV.email)}</a></span></div>
+  </div>
+  <div class="box"><b>💳 Donate by UPI</b>
+   <div class="don-row"><span class="don-lbl">UPI ID</span><span class="don-val">${esc(upi)}</span></div>
+   <button style="width:100%;margin-top:10px" onclick="copyUpi()">📋 Copy UPI ID</button>
+   <div class="don-qrwrap"><div id="donQr" class="qrbox"></div></div>
+   <p class="small" style="text-align:center;margin-bottom:0">Scan this QR with any UPI app (GPay, PhonePe, Paytm) and send any amount.</p>
+  </div>
  </div>`},
 Items(){const st=S();
  const profitHintText=i=>{const d=profitUnit(i),uc=soldCost(i);return inr(d)+(i.track_stock!==0?((i.unit?' per '+esc(i.unit):'')+(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':'')):(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':''))};
