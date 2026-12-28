@@ -561,11 +561,12 @@ Items(){const st=S();
 Settings(){return `<div class="box"><b>🏪 Shop</b><input id="sn" aria-label="Shop name" value="${esc(service().shop)}" placeholder="Shop name"><input id="su" aria-label="UPI ID" value="${esc(service().upi)}" placeholder="UPI ID (name@bank)"><button class="go" onclick="settings()">Save</button></div>
  <div class="box"><b>💾 Backup</b><p class="small">One file with all items, photos, bills, stock records, receipts, expenses and settings.</p><button class="go" style="width:100%" onclick="exportBackup()">⬇️ Export backup</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)"><button style="width:100%;margin-top:8px" onclick="$('importFile').click()">⬆️ Import backup</button><p class="small" id="backupMsg">${esc(backupMsg)}</p></div>
  <div class="box"><b>🔐 App lock &amp; account</b><p class="small">${auth.pin?'4-digit PIN lock is ON.':'4-digit PIN lock is OFF.'} ${auth.user?esc(auth.user.name||auth.user.email)+' is signed in.':'No Google account added.'}</p><button style="width:100%" onclick="acctOpen=true;draw()">Open account &amp; app lock</button></div>
- <div class="box"><b>🔄 App update</b><p class="small">Installed: v${esc(appInfo.version)}${appInfo.build?' (build '+esc(appInfo.build)+')':''}</p><button style="width:100%" ${updChecking?'disabled':''} onclick="checkUpdate(true)">${updChecking?'Checking…':'Check for updates'}</button>${updStatus?`<p class="small">${esc(updStatus)}</p>`:''}${updInfo?`<a class="go" style="display:block;text-align:center;text-decoration:none;margin-top:8px;border-radius:14px" href="${esc(updInfo.url)}" target="_blank" rel="noopener">⬇️ Download v${esc(updInfo.ver)} APK</a>`:''}</div>`}
+ <div class="box"><b>🔄 App update</b><p class="small">Installed: v${esc(appInfo.version)}${appInfo.build?' (build '+esc(appInfo.build)+')':''}${appInfo.activeBuild?' · live update':''}</p><button style="width:100%" ${updChecking||updInstalling?'disabled':''} onclick="checkUpdate(true)">${updChecking?'Checking…':'Check for updates'}</button>${updStatus?`<p class="small">${esc(updStatus)}</p>`:''}${updInfo?(updInfo.isWebZip?`<button class="go" style="width:100%;margin-top:8px" ${updInstalling?'disabled':''} onclick="installWebUpdate()">${updInstalling?'Installing update…':'⚡ Install update v'+esc(updInfo.ver)}</button>`:`<a class="go" style="display:block;text-align:center;text-decoration:none;margin-top:8px;border-radius:14px" href="${esc(updInfo.url)}" target="_blank" rel="noopener">⬇️ Download v${esc(updInfo.ver)} APK</a>`):''}</div>`}
 };
-/* ---------- GitHub Releases update check ---------- */
+/* ---------- GitHub Releases update check + in-app live update ---------- */
 const UPDATE_URL='https://api.github.com/repos/personalhriday-maker/thela-khata/releases/latest';
-let appInfo={version:DEV.version,build:0},updInfo=null,updDismissed=false,updStatus='',updChecking=false;
+let appInfo={version:DEV.version,build:0,activeBuild:0},updInfo=null,updDismissed=false,updStatus='',updChecking=false,updInstalling=false;
+const liveUpd=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LiveUpdate;
 function cmpVer(a,b){
  const x=String(a||'0').split('.').map(n=>parseInt(n,10)||0),y=String(b||'0').split('.').map(n=>parseInt(n,10)||0);
  for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}
@@ -573,17 +574,40 @@ function cmpVer(a,b){
 }
 async function loadAppInfo(){
  try{
+  const LU=liveUpd();
+  if(LU&&LU.getStatus){
+   const st=await LU.getStatus();
+   if(st){appInfo={version:String(st.activeVersion||st.apkVersion||DEV.version),build:Number(st.effectiveBuild)||Number(st.apkBuild)||0,activeBuild:Number(st.activeBuild)||0};return}
+  }
   const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(A&&A.getInfo){const info=await A.getInfo();if(info){appInfo={version:String(info.version||DEV.version),build:parseInt(info.build,10)||0}}}
+  if(A&&A.getInfo){const info=await A.getInfo();if(info){appInfo={version:String(info.version||DEV.version),build:parseInt(info.build,10)||0,activeBuild:0}}}
  }catch(e){}
 }
 function renderUpdBar(){
  const el=$('updBar');if(!el)return;
  if(!updInfo||updDismissed){el.innerHTML='';return}
- el.innerHTML=`<div class="updbar" role="status"><span><b>🆕 Update available</b><br><small>v${esc(updInfo.ver)}${updInfo.build?' (build '+esc(updInfo.build)+')':''} is ready on GitHub.</small></span><span class="ubtn"><a href="${esc(updInfo.url)}" target="_blank" rel="noopener">Download</a><button type="button" onclick="updDismissed=true;renderUpdBar()">Later</button></span></div>`;
+ const action=updInfo.isWebZip
+  ?`<button type="button" style="background:var(--blue);border-color:var(--blue);color:#fff" ${updInstalling?'disabled':''} onclick="installWebUpdate()">${updInstalling?'Installing…':'Install'}</button>`
+  :`<a href="${esc(updInfo.url)}" target="_blank" rel="noopener">Download</a>`;
+ el.innerHTML=`<div class="updbar" role="status"><span><b>🆕 Update available</b><br><small>v${esc(updInfo.ver)}${updInfo.build?' (build '+esc(updInfo.build)+')':''}${updInfo.isWebZip?' · small in-app update':' is ready on GitHub.'}</small></span><span class="ubtn">${action}${updInstalling?'':`<button type="button" onclick="updDismissed=true;renderUpdBar()">Later</button>`}</span></div>`;
+}
+async function installWebUpdate(){
+ const LU=liveUpd();
+ if(!updInfo||!updInfo.isWebZip||!LU||!LU.applyUpdate||updInstalling)return;
+ updInstalling=true;updStatus='Downloading and installing update…';renderUpdBar();if(tab==='Settings')draw();
+ try{
+  await LU.applyUpdate({url:updInfo.url,build:updInfo.build,version:updInfo.ver});
+  updStatus='Update installed. Reloading…';
+ }catch(e){
+  updInstalling=false;
+  const m=String(e&&e.message||e||'Update failed.');
+  updStatus=m;
+  renderUpdBar();if(tab==='Settings')draw();
+  alert('Could not install update: '+m);
+ }
 }
 async function checkUpdate(manual){
- if(updChecking)return;
+ if(updChecking||updInstalling)return;
  updChecking=true;if(manual){updStatus='Checking GitHub…';draw()}
  let timer=null;
  try{
@@ -597,11 +621,14 @@ async function checkUpdate(manual){
   const remoteBuild=mBuild?parseInt(mBuild[1],10):0;
   const mVer=String(rel.tag_name||'').match(/^v?(\d+\.\d+\.\d+)/);
   const remoteVer=mVer?mVer[1]:String(rel.tag_name||'').replace(/^v/,'');
-  const apk=Array.isArray(rel.assets)?rel.assets.find(a=>/\.apk$/i.test(String(a&&a.name||''))):null;
-  const url=(apk&&apk.browser_download_url)||rel.html_url||'';
-  if(!/^https:\/\/(github\.com|objects\.githubusercontent\.com)\//.test(url))throw new Error('Bad URL');
+  const assets=Array.isArray(rel.assets)?rel.assets:[];
+  const webZip=assets.find(a=>/^StallSathi-web\.zip$/i.test(String(a&&a.name||'')));
+  const apk=assets.find(a=>/\.apk$/i.test(String(a&&a.name||'')));
+  const canLive=!!(webZip&&webZip.browser_download_url&&liveUpd()&&remoteBuild>0);
+  const url=canLive?webZip.browser_download_url:((apk&&apk.browser_download_url)||rel.html_url||'');
+  if(!/^https:\/\/(github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)\//.test(url))throw new Error('Bad URL');
   const newer=(appInfo.build>0&&remoteBuild>0)?(remoteBuild>appInfo.build):(cmpVer(remoteVer,appInfo.version)>0);
-  if(newer){updInfo={ver:remoteVer,build:remoteBuild,url};updDismissed=false;updStatus=`New update found: v${remoteVer}${remoteBuild?' (build '+remoteBuild+')':''}.`}
+  if(newer){updInfo={ver:remoteVer,build:remoteBuild,url,isWebZip:canLive};updDismissed=false;updStatus=`New update found: v${remoteVer}${remoteBuild?' (build '+remoteBuild+')':''}.`}
   else{updInfo=null;if(manual)updStatus='You are on the latest version.'}
  }catch(e){
   if(manual)updStatus='Offline — could not check for updates.';

@@ -109,8 +109,10 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
 
-      - name: Copy APK for the release
-        run: cp android/app/build/outputs/apk/release/app-release.apk "StallSathi-${{ steps.ver.outputs.name }}.apk"
+      - name: Copy APK and zip web bundle for the release
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "StallSathi-${{ steps.ver.outputs.name }}.apk"
+          (cd www && zip -r ../StallSathi-web.zip .)
 
       - name: Write release notes
         run: |
@@ -118,11 +120,12 @@ jobs:
           StallSathi Android app (offline billing and accounts for cart sellers).
 
           **How to install**
-          1. Download `StallSathi-<version>.apk` from this page.
+          1. Download `StallSathi-${{ steps.ver.outputs.name }}.apk` from this page.
           2. On your phone, tap the file. If Android asks, allow "Install unknown apps" for your browser or file manager.
           3. Open StallSathi.
 
-          Works fully offline. Your data stays on the phone only.
+          After the first install, small app updates download and install right inside the app from `StallSathi-web.zip`.
+          All shop data stays on the phone only.
           EOF
 
       - name: Publish GitHub Release with the APK
@@ -131,5 +134,7 @@ jobs:
           tag_name: v${{ steps.ver.outputs.name }}-build.${{ github.run_number }}
           name: StallSathi v${{ steps.ver.outputs.name }} (build ${{ steps.ver.outputs.code }})
           body_path: release-notes.md
-          files: StallSathi-${{ steps.ver.outputs.name }}.apk
+          files: |
+            StallSathi-${{ steps.ver.outputs.name }}.apk
+            StallSathi-web.zip
           prerelease: false
