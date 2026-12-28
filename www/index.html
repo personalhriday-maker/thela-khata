@@ -87,9 +87,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #4f46e580;outline-off
 @media (min-width:401px) and (max-width:480px){nav{width:68px}nav button{font-size:11px}main{gap:8px}}
 @media (max-width:480px){#mode{display:none}#acct{max-width:104px}}
 @media (max-height:600px){nav button{padding:6px 0}nav button span{font-size:22px}.pad button{height:48px}.gate-card{padding:14px}.brand{width:56px;height:56px;font-size:30px;border-radius:18px}.gate-card h2{font-size:21px}.dots{margin:10px 0 2px}}
+.updbar{max-width:740px;margin:0 auto 8px;padding:10px 14px;border-radius:18px;background:#eef2ff;border:2px solid #c7d2fe;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.updbar .ubtn{display:flex;gap:6px;flex:none}
+.updbar a{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:8px 12px}
+.updbar button{padding:8px 10px;border-radius:12px}
 @media (prefers-reduced-motion:reduce){.big,.tile b,.totalbar,.pop,.sheet,.backdrop,.gate-card,.brand,.dots.bad{animation:none}#toast{transition:none}.dots i{transition:none}}
 </style></head><body>
 <header><h1 id="shop"></h1><div class="hright"><button id="acct" onclick="acctOpen=true;draw()" aria-label="Account and app lock"></button><span id="mode"></span></div></header>
+<div id="updBar"></div>
 <main><nav id="nav"></nav><div id="view"></div></main>
 <div id="sheetHost"></div>
 <div id="gate" class="gate" hidden></div>
@@ -555,8 +560,58 @@ Items(){const st=S();
  ${open?`<div class="backdrop" onclick="if(event.target===this)edit(open)"><div class="sheet" role="dialog" aria-modal="true" aria-label="Item"><div class="sheet-head"><b>${open=='new'?'➕ Add item':'✏️ Edit item'}</b><button class="sheet-close" aria-label="Close" onclick="edit(open)">×</button></div>${open=='new'?form({id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock}):form(st.items.find(x=>x.id===open)||{id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock})}</div></div>`:''}`},
 Settings(){return `<div class="box"><b>🏪 Shop</b><input id="sn" aria-label="Shop name" value="${esc(service().shop)}" placeholder="Shop name"><input id="su" aria-label="UPI ID" value="${esc(service().upi)}" placeholder="UPI ID (name@bank)"><button class="go" onclick="settings()">Save</button></div>
  <div class="box"><b>💾 Backup</b><p class="small">One file with all items, photos, bills, stock records, receipts, expenses and settings.</p><button class="go" style="width:100%" onclick="exportBackup()">⬇️ Export backup</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)"><button style="width:100%;margin-top:8px" onclick="$('importFile').click()">⬆️ Import backup</button><p class="small" id="backupMsg">${esc(backupMsg)}</p></div>
- <div class="box"><b>🔐 App lock &amp; account</b><p class="small">${auth.pin?'4-digit PIN lock is ON.':'4-digit PIN lock is OFF.'} ${auth.user?esc(auth.user.name||auth.user.email)+' is signed in.':'No Google account added.'}</p><button style="width:100%" onclick="acctOpen=true;draw()">Open account &amp; app lock</button></div>`}
+ <div class="box"><b>🔐 App lock &amp; account</b><p class="small">${auth.pin?'4-digit PIN lock is ON.':'4-digit PIN lock is OFF.'} ${auth.user?esc(auth.user.name||auth.user.email)+' is signed in.':'No Google account added.'}</p><button style="width:100%" onclick="acctOpen=true;draw()">Open account &amp; app lock</button></div>
+ <div class="box"><b>🔄 App update</b><p class="small">Installed: v${esc(appInfo.version)}${appInfo.build?' (build '+esc(appInfo.build)+')':''}</p><button style="width:100%" ${updChecking?'disabled':''} onclick="checkUpdate(true)">${updChecking?'Checking…':'Check for updates'}</button>${updStatus?`<p class="small">${esc(updStatus)}</p>`:''}${updInfo?`<a class="go" style="display:block;text-align:center;text-decoration:none;margin-top:8px;border-radius:14px" href="${esc(updInfo.url)}" target="_blank" rel="noopener">⬇️ Download v${esc(updInfo.ver)} APK</a>`:''}</div>`}
 };
+/* ---------- GitHub Releases update check ---------- */
+const UPDATE_URL='https://api.github.com/repos/personalhriday-maker/thela-khata/releases/latest';
+let appInfo={version:DEV.version,build:0},updInfo=null,updDismissed=false,updStatus='',updChecking=false;
+function cmpVer(a,b){
+ const x=String(a||'0').split('.').map(n=>parseInt(n,10)||0),y=String(b||'0').split('.').map(n=>parseInt(n,10)||0);
+ for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}
+ return 0;
+}
+async function loadAppInfo(){
+ try{
+  const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+  if(A&&A.getInfo){const info=await A.getInfo();if(info){appInfo={version:String(info.version||DEV.version),build:parseInt(info.build,10)||0}}}
+ }catch(e){}
+}
+function renderUpdBar(){
+ const el=$('updBar');if(!el)return;
+ if(!updInfo||updDismissed){el.innerHTML='';return}
+ el.innerHTML=`<div class="updbar" role="status"><span><b>🆕 Update available</b><br><small>v${esc(updInfo.ver)}${updInfo.build?' (build '+esc(updInfo.build)+')':''} is ready on GitHub.</small></span><span class="ubtn"><a href="${esc(updInfo.url)}" target="_blank" rel="noopener">Download</a><button type="button" onclick="updDismissed=true;renderUpdBar()">Later</button></span></div>`;
+}
+async function checkUpdate(manual){
+ if(updChecking)return;
+ updChecking=true;if(manual){updStatus='Checking GitHub…';draw()}
+ let timer=null;
+ try{
+  const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+  if(ctrl)timer=setTimeout(()=>ctrl.abort(),6000);
+  const res=await fetch(UPDATE_URL,{headers:{Accept:'application/vnd.github+json'},signal:ctrl?ctrl.signal:undefined,cache:'no-store'});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const rel=await res.json();
+  if(!rel||rel.draft||rel.prerelease)throw new Error('No release');
+  const mBuild=String(rel.name||'').match(/\(build\s+(\d+)\)/i);
+  const remoteBuild=mBuild?parseInt(mBuild[1],10):0;
+  const mVer=String(rel.tag_name||'').match(/^v?(\d+\.\d+\.\d+)/);
+  const remoteVer=mVer?mVer[1]:String(rel.tag_name||'').replace(/^v/,'');
+  const apk=Array.isArray(rel.assets)?rel.assets.find(a=>/\.apk$/i.test(String(a&&a.name||''))):null;
+  const url=(apk&&apk.browser_download_url)||rel.html_url||'';
+  if(!/^https:\/\/(github\.com|objects\.githubusercontent\.com)\//.test(url))throw new Error('Bad URL');
+  const newer=(appInfo.build>0&&remoteBuild>0)?(remoteBuild>appInfo.build):(cmpVer(remoteVer,appInfo.version)>0);
+  if(newer){updInfo={ver:remoteVer,build:remoteBuild,url};updDismissed=false;updStatus=`New update found: v${remoteVer}${remoteBuild?' (build '+remoteBuild+')':''}.`}
+  else{updInfo=null;if(manual)updStatus='You are on the latest version.'}
+ }catch(e){
+  if(manual)updStatus='Offline — could not check for updates.';
+ }finally{
+  if(timer)clearTimeout(timer);
+  updChecking=false;
+  renderUpdBar();
+  if(manual||tab==='Settings')draw();
+ }
+}
 function draw(){
  $('shop').textContent=service().shop;$('mode').textContent=Store.isNative?'On phone':'Preview';
  const u=auth.user,nm=u?(u.name||String(u.email||'').split('@')[0]):'',av=nm?nm.trim()[0].toUpperCase():'👤';
@@ -564,6 +619,7 @@ function draw(){
  $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Donation:'💝',Items:'🍽️',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock'}[k]||k}</button>`).join('')+`<div class="navby">by ${esc(DEV.name)}</div>`;
  document.body.classList.toggle('locked',!!(open||expOpen||acctOpen||gate));
  $('sheetHost').innerHTML=acctOpen?acctSheet():'';
+ renderUpdBar();
  $('view').innerHTML=views[tab]();
  if($('qr')){const t=totalPaise();t?new QRCode($('qr'),{text:'upi://pay?pa='+encodeURIComponent(service().upi)+'&pn='+encodeURIComponent(service().shop)+'&am='+String(Number((t/100).toFixed(2)))+'&cu=INR',width:180,height:180}):$('qr').remove()}
  if($('donQr')&&donUpi())new QRCode($('donQr'),{text:'upi://pay?pa='+encodeURIComponent(donUpi())+'&pn='+encodeURIComponent(DEV.name)+'&cu=INR',width:190,height:190})
@@ -598,5 +654,5 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape')gateBack();
 });
 $('view').textContent='Opening…';
-Store.init().then(async()=>{await loadAuth();if(auth.pin)gate='lock';else if(!auth.user&&!auth.skip)gate='welcome';draw();renderGate()}).catch(e=>{console.error(e);$('view').innerHTML='<div class="box"><b>Could not open the database.</b><br><small>'+esc(e&&e.message||e)+'</small></div>'});
+Store.init().then(async()=>{await loadAuth();await loadAppInfo();if(auth.pin)gate='lock';else if(!auth.user&&!auth.skip)gate='welcome';draw();renderGate();checkUpdate(false)}).catch(e=>{console.error(e);$('view').innerHTML='<div class="box"><b>Could not open the database.</b><br><small>'+esc(e&&e.message||e)+'</small></div>'});
 </script></body></html>

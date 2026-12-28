@@ -38,7 +38,8 @@
     </application>
 
     <!-- Permissions -->
-    <!-- The app works fully offline. No INTERNET permission is requested, so shop data
-         (items, bills, stock, expenses, photos) can never leave the phone by itself. -->
+    <!-- Shop features work fully offline. INTERNET is used only to check GitHub Releases
+         for a newer app version; shop data (items, bills, stock, expenses, photos) stays on the phone. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
 </manifest>
