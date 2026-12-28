@@ -12,6 +12,7 @@ Built with Capacitor (Android WebView) + plain HTML/JS and SQLite on the phone. 
 - **Analysis**: weekly / monthly sales, best-selling items with profit, expenses by type, average per day, best day.
 - **Udhaar**: unpaid customer list with "Got cash" / "Got UPI".
 - **Expense**: daily expenses and fixed expenses that repeat every day or every month (counted automatically, split by day for partial months).
+- **Donation**: maker name, Instagram, support email, UPI ID and offline UPI QR for donations. The donation dashboard records donor name and amount (saved on the phone, included in backup).
 - **Backup**: export / import one JSON file with all tables including photos.
 - **Account & app lock**: optional 4-digit PIN (asked when the app opens and after 1 minute in the background; saved as a salted hash in the local database), local Google account name/email shown on the home screen, and developer credit. Still no internet permission.
 - **Offline**: fonts and QR library bundled locally; Android back button closes a form, then returns to Sell, then minimises the app.
@@ -28,8 +29,9 @@ www/                         Web app (UI + data module)
 android/                     Capacitor Android project
   app/build.gradle           Version + release signing from env / keystore.properties
   app/src/main/AndroidManifest.xml   No INTERNET permission (offline by design)
-.github/workflows/release.yml      Push to main → signed .aab → Google Play
-docs/PLAY_STORE.md           Step-by-step publishing + automatic update guide
+.github/workflows/release.yml      Push to main → signed .apk → GitHub Release
+docs/DIRECT_APK.md           How users download the APK directly from GitHub
+docs/PLAY_STORE.md           Step-by-step Google Play publishing guide
 docs/STORE_LISTING.md        Store text, graphics sizes, Data safety answers
 docs/privacy.html            Privacy policy web page (for GitHub Pages)
 PRIVACY.md                   Privacy policy (Markdown)

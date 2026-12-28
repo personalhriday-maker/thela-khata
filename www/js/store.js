@@ -8,13 +8,13 @@
   'use strict';
 
   var DB_NAME = 'thela_khata';
-  var SCHEMA_VERSION = 4;
+  var SCHEMA_VERSION = 5;
   var WEB_KEY = 'thela_khata_web_v1';
   var cap = window.Capacitor;
   var isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
-  var TABLES = ['meta', 'items', 'sales', 'sale_items', 'stock_moves', 'receipts', 'expenses', 'settings'];
-  var DATA_TABLES = ['items', 'sales', 'sale_items', 'stock_moves', 'receipts', 'expenses', 'settings'];
-  var PK = { meta: 'key', items: 'id', sales: 'id', sale_items: 'id', stock_moves: 'id', receipts: 'id', expenses: 'id', settings: 'id' };
+  var TABLES = ['meta', 'items', 'sales', 'sale_items', 'stock_moves', 'receipts', 'expenses', 'settings', 'donations'];
+  var DATA_TABLES = ['items', 'sales', 'sale_items', 'stock_moves', 'receipts', 'expenses', 'settings', 'donations'];
+  var PK = { meta: 'key', items: 'id', sales: 'id', sale_items: 'id', stock_moves: 'id', receipts: 'id', expenses: 'id', settings: 'id', donations: 'id' };
   var COLUMNS = {
     meta: ['key', 'value'],
     items: ['id', 'name', 'price', 'cost', 'img', 'opening_qty', 'stock_qty', 'created_at', 'updated_at', 'pack', 'unit', 'base_unit', 'track_stock'],
@@ -23,7 +23,8 @@
     stock_moves: ['id', 'item_id', 'date', 'type', 'qty', 'unit_cost', 'unit_price', 'amount', 'ref_id', 'note', 'cancelled', 'created_at'],
     receipts: ['id', 'sale_id', 'date', 'amount', 'mode', 'who', 'note', 'cancelled', 'created_at'],
     expenses: ['id', 'date', 'what', 'amount', 'created_at', 'kind', 'freq'],
-    settings: ['id', 'shop', 'upi']
+    settings: ['id', 'shop', 'upi'],
+    donations: ['id', 'name', 'amount', 'date', 'note', 'created_at']
   };
   var NUMERIC = { price: 1, cost: 1, opening_qty: 1, stock_qty: 1, created_at: 1, updated_at: 1, total: 1, amount: 1, qty: 1, unit_cost: 1, unit_price: 1, cancelled: 1, pack: 1, track_stock: 1 };
   var NULLABLE = { img: 1, paid_on: 1, ref_id: 1, item_id: 1, sale_id: 1 };
@@ -38,13 +39,15 @@
     'CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, sale_id TEXT, date TEXT NOT NULL, amount INTEGER NOT NULL DEFAULT 0, mode TEXT NOT NULL DEFAULT \'Cash\', who TEXT NOT NULL DEFAULT \'\', note TEXT NOT NULL DEFAULT \'\', cancelled INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL DEFAULT 0)',
     'CREATE TABLE IF NOT EXISTS expenses (id TEXT PRIMARY KEY, date TEXT NOT NULL, what TEXT NOT NULL DEFAULT \'Other\', amount INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL DEFAULT 0, kind TEXT NOT NULL DEFAULT \'daily\', freq TEXT NOT NULL DEFAULT \'\')',
     'CREATE TABLE IF NOT EXISTS settings (id TEXT PRIMARY KEY, shop TEXT NOT NULL DEFAULT \'\', upi TEXT NOT NULL DEFAULT \'\')',
+    'CREATE TABLE IF NOT EXISTS donations (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT \'\', amount INTEGER NOT NULL DEFAULT 0, date TEXT NOT NULL DEFAULT \'\', note TEXT NOT NULL DEFAULT \'\', created_at INTEGER NOT NULL DEFAULT 0)',
     'CREATE INDEX IF NOT EXISTS idx_sales_date ON sales(date)',
     'CREATE INDEX IF NOT EXISTS idx_sale_items_sale ON sale_items(sale_id)',
     'CREATE INDEX IF NOT EXISTS idx_sale_items_item ON sale_items(item_id)',
     'CREATE INDEX IF NOT EXISTS idx_moves_item ON stock_moves(item_id)',
     'CREATE INDEX IF NOT EXISTS idx_moves_ref ON stock_moves(ref_id)',
     'CREATE INDEX IF NOT EXISTS idx_receipts_sale ON receipts(sale_id)',
-    'CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(date)'
+    'CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(date)',
+    'CREATE INDEX IF NOT EXISTS idx_donations_date ON donations(date)'
   ].join(';\n') + ';';
 
   /* ---------- small helpers ---------- */
@@ -173,6 +176,20 @@
             /* Column may already exist; safe to ignore and continue. */
           }
         }
+      },
+      migrateTo5: async function () {
+        /* Version 5: donations table - donor name and amount for the Donation page. */
+        var stmts = [
+          'CREATE TABLE IF NOT EXISTS donations (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT \'\', amount INTEGER NOT NULL DEFAULT 0, date TEXT NOT NULL DEFAULT \'\', note TEXT NOT NULL DEFAULT \'\', created_at INTEGER NOT NULL DEFAULT 0)',
+          'CREATE INDEX IF NOT EXISTS idx_donations_date ON donations(date)'
+        ];
+        for (var i = 0; i < stmts.length; i++) {
+          try {
+            await plugin.execute({ database: db, statements: stmts[i], transaction: false, readonly: false });
+          } catch (e) {
+            /* Table may already exist; safe to ignore and continue. */
+          }
+        }
       }
     };
   }
@@ -235,6 +252,11 @@
         data.tables.items.forEach(function (r) {
           if (r.track_stock === undefined || r.track_stock === null) r.track_stock = 1;
         });
+        persist();
+      },
+      migrateTo5: async function () {
+        load();
+        if (!Array.isArray(data.tables.donations)) data.tables.donations = [];
         persist();
       }
     };
@@ -316,6 +338,7 @@
       }
     });
     if (t === 'settings' && !row.id) row.id = 's';
+    if (t === 'donations' && !row.name) row.name = 'Donor';
     if (!row[PK[t]]) return null;
     if ('date' in row && !row.date) row.date = today();
     if (t === 'items' && !row.name) row.name = 'Item';
@@ -341,7 +364,7 @@
 
   /* ---------- core state ---------- */
   var adapter = null;
-  var state = { items: [], sales: [], sale_items: [], stock_moves: [], receipts: [], expenses: [], settings: [{ id: 's', shop: 'My Stall', upi: '' }] };
+  var state = { items: [], sales: [], sale_items: [], stock_moves: [], receipts: [], expenses: [], settings: [{ id: 's', shop: 'My Stall', upi: '' }], donations: [] };
 
   async function replaceRows(rows) {
     var ops = [];
@@ -400,6 +423,9 @@
         if (version < 4) {
           await adapter.migrateTo4();
         }
+        if (version < 5) {
+          await adapter.migrateTo5();
+        }
         await adapter.apply([{ op: 'upsert', table: 'meta', row: { key: 'schema_version', value: String(SCHEMA_VERSION) } }]);
       }
     }
@@ -408,7 +434,7 @@
 
   async function reload() {
     var all = await Promise.all(TABLES.map(function (t) { return adapter.all(t); }));
-    var items = all[1], sales = all[2], sale_items = all[3], moves = all[4], receipts = all[5], expenses = all[6], settings = all[7];
+    var items = all[1], sales = all[2], sale_items = all[3], moves = all[4], receipts = all[5], expenses = all[6], settings = all[7], donations = all[8];
     items.forEach(function (i) {
       i.price = +i.price || 0; i.cost = +i.cost || 0; i.opening_qty = +i.opening_qty || 0; i.stock_qty = +i.stock_qty || 0;
       i.pack = packOf(i); i.unit = String(i.unit || '').trim(); i.base_unit = String(i.base_unit || '').trim() || 'pcs';
@@ -423,15 +449,45 @@
       e.kind = (e.kind === 'fixed') ? 'fixed' : 'daily';
       e.freq = (e.kind === 'fixed' && (e.freq === 'day' || e.freq === 'month')) ? e.freq : '';
     });
+    donations.forEach(function (d) {
+      d.name = String(d.name || '').trim() || 'Donor';
+      d.amount = Math.round(+d.amount) || 0;
+      d.date = String(d.date || '').trim() || today();
+      d.note = String(d.note || '').trim();
+      d.created_at = +d.created_at || 0;
+    });
     items.sort(function (a, b) { return (a.created_at - b.created_at) || String(a.id).localeCompare(String(b.id)); });
     settings.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
     if (!settings.length) settings.push({ id: 's', shop: 'My Stall', upi: '' });
-    state = { items: items, sales: sales, sale_items: sale_items, stock_moves: moves, receipts: receipts, expenses: expenses, settings: settings };
+    state = { items: items, sales: sales, sale_items: sale_items, stock_moves: moves, receipts: receipts, expenses: expenses, settings: settings, donations: donations };
   }
 
   /* ---------- writes ---------- */
   async function saveSettings(shop, upi) {
     await adapter.apply([{ op: 'upsert', table: 'settings', row: { id: 's', shop: String(shop || ''), upi: String(upi || '') } }]);
+    await reload();
+  }
+
+  async function saveDonation(input) {
+    var name = String(input && input.name || '').trim();
+    if (!name) throw new Error('Enter the donor name.');
+    var amount = Math.round(Number(input && input.amount) || 0);
+    if (!(amount > 0)) throw new Error('Enter the amount.');
+    var row = {
+      id: (input && input.id) || uid('D'),
+      name: name,
+      amount: amount,
+      date: String(input && input.date || '').trim() || today(),
+      note: String(input && input.note || '').trim(),
+      created_at: now()
+    };
+    await adapter.apply([{ op: 'upsert', table: 'donations', row: row }]);
+    await reload();
+    return row;
+  }
+
+  async function deleteDonation(id) {
+    await adapter.apply([{ op: 'delete', table: 'donations', id: String(id) }]);
     await reload();
   }
 
@@ -693,6 +749,8 @@
     saveExpense: saveExpense,
     deleteExpense: deleteExpense,
     expensesIn: expensesIn,
+    saveDonation: saveDonation,
+    deleteDonation: deleteDonation,
     exportData: exportData,
     importData: importData,
     getMeta: getMeta,

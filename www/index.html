@@ -20,7 +20,7 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .Cash{--c:#087f5b}.UPI{--c:#6d28d9}.Udhaar{--c:#c9243f}.today{--c:#4f46e5}.tile,.tag,.pay button{background:var(--c)}
 .tag{display:inline-block;color:#fff;border-radius:99px;padding:0 9px;font-size:14px}
 .pay{display:flex;gap:6px;margin:8px 0}.pay button{flex:1;color:#fff;border:3px solid transparent;opacity:.5;padding:11px 2px}.pay button.on{opacity:1;border-color:var(--ink)}
-#qr{width:max-content;margin:8px auto}
+#qr,.qrbox{width:max-content;margin:8px auto}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.three .tile{padding:10px 4px;text-align:center;font-size:13px}.three .tile b{font-size:clamp(17px,5.5vw,30px);overflow-wrap:anywhere}
 .calhead{display:flex;justify-content:space-between;align-items:center}.calhead label{position:relative;text-align:center}.calhead input{position:absolute;inset:0;opacity:0;margin:0}button:disabled{opacity:.3}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0}.week button{padding:5px 0;border:0;background:#f4f5fb}.week button.on{background:var(--blue);color:#fff}.week i{display:block;width:5px;height:5px;margin:auto;border-radius:9px;background:var(--gold)}
@@ -118,7 +118,7 @@ const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 let toastT;function toast(m){const el=$('toast');if(!el)return;el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)}
 /* ---------- developer credit ---------- */
-const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',version:'1.1.0'};
+const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',upi:'9127460885@slc',version:'1.2.0'};
 /* ---------- app lock (4-digit PIN) + local Google account (works offline) ---------- */
 let auth={pin:null,user:null,skip:false},gate=null,gatePin='',gateFirst='',gateErr='',gateBusy=false,gateOrigin='setup',gateNext='',bgAt=0,guard={pinN:0,pinT:0,mailN:0,mailT:0},guardTimer=null;
 const waitLeft=t=>Math.max(0,Math.ceil((t-Date.now())/1000));
@@ -271,6 +271,19 @@ function acctSheet(){
  <p class="small" style="text-align:center;margin-top:10px">Everything works offline. Your data stays on this phone.</p></div></div>`;
 }
 function go(t){tab=t;last=null;draw();scrollTo(0,0)}
+/* ---------- donation page ---------- */
+const donUpi=()=>String(DEV.upi||'').trim();
+function copyUpi(){const v=donUpi();if(!v)return;const done=()=>toast('UPI ID copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done).catch(()=>alert('Copy failed. Long-press the UPI ID to copy.'));else alert('Long-press the UPI ID to copy.')}
+async function addDonation(){
+ const n=($('donName')?$('donName').value:'').trim(),a=parseMoney($('donAmt')?$('donAmt').value:''),d=($('donDate')?$('donDate').value:'')||day();
+ if(!n)return alert('Enter the donor name.');
+ if(!(a>0))return alert('Enter the amount.');
+ try{await Store.saveDonation({name:n,amount:a,date:d});draw();toast('Donation saved')}catch(e){alert('Not saved: '+(e.message||e))}
+}
+async function delDonation(id,b){
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}
+ try{await Store.deleteDonation(id);draw();toast('Donation removed')}catch(e){alert('Not deleted: '+(e.message||e))}
+}
 function add(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];draw()}
 function change(){const g=parseMoney($('got').value),d=g-totalPaise(),el=$('chg');el.textContent=(isNaN(g)||!g)?'':d<0?'₹'+moneyStr(-d)+' still to take':'Return ₹'+moneyStr(d);el.style.color=(isNaN(g)||!g)?'':d<0?'#d92d4b':'#087f5b';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 async function bill(){
@@ -505,6 +518,23 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  <div class="chips">${chips.map(c=>`<button onclick="$('what').value=this.textContent">${c}</button>`).join('')}</div>
  <input id="what" placeholder="Item" value="${esc(wv)}"><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹" value="${esc(av)}"><button class="go" style="width:100%" onclick="expense()">${o?'Update':'Save'}</button>${expOpen?'<button style="width:100%;margin-top:6px" onclick="closeExp()">Cancel</button>':''}</div>${expOpen?'</div></div>':''}
  ${list.slice(0,50).map(x=>`<div class="box">${row(`<b>${esc(x.what)}</b><br>${x.kind==='fixed'?`<span class="tag UPI">🔁 Fixed · ${x.freq==='day'?'every day':'every month'}</span>`:'<span class="tag today">📅 Daily</span>'}<br><small>${x.kind==='fixed'?'From '+fmtDate(x.date):fmtDate(x.date)}</small>`,`${inr(x.amount)}${x.kind==='fixed'?`<br><small>${x.freq==='day'?'per day':'per month'}</small>`:''}<br><button aria-label="Edit" onclick="fix('${x.id}')">✏️</button> <button aria-label="Delete" onclick="del('${x.id}',this,'Expenses')">🗑️</button>`)}</div>`).join('')}`},
+Donation(){const st=S(),upi=donUpi(),list=(st.donations||[]).slice().sort((a,b)=>(b.created_at-a.created_at)||String(b.id).localeCompare(String(a.id))),total=sum(list,x=>x.amount);
+ return `<div class="tile today"><span>💝 Support StallSathi</span><b>Thank you!</b></div>
+ <div class="box"><b>Why donate?</b><p class="small">StallSathi is free and works offline. There are no ads and no monthly fee. If this app helps your shop, you can send a small donation to the maker. It is your choice. All features work the same without a donation.</p></div>
+ <div class="box dev"><b>👨‍💻 Maker</b>
+  <div class="row"><span>Name</span><b>${esc(DEV.name)}</b></div>
+  ${DEV.insta?`<div class="row"><span>📸 Instagram</span><a href="https://www.instagram.com/${esc(DEV.insta)}/" target="_blank" rel="noopener">@${esc(DEV.insta)}</a></div>`:''}
+  <div class="row"><span>✉️ Support email</span><a href="mailto:${esc(DEV.email)}">${esc(DEV.email)}</a></div>
+ </div>
+ <div class="box"><b>💳 Donate by UPI</b>
+  <div class="row"><span>UPI ID</span><b style="overflow-wrap:anywhere">${esc(upi)}</b></div>
+  <button style="width:100%" onclick="copyUpi()">📋 Copy UPI ID</button>
+  <div id="donQr" class="qrbox"></div>
+  <p class="small" style="text-align:center">Scan this QR with any UPI app (GPay, PhonePe, Paytm) and send any amount.</p>
+ </div>
+ <div class="tile today"><span>Total donations received (${list.length})</span><b>${inr(total)}</b></div>
+ <div class="box"><b>➕ Add a donation you received</b><p class="small">The app works offline, so it cannot see your bank. When someone donates, add their name and amount here.</p><input id="donName" placeholder="Donor name" aria-label="Donor name"><div class="two"><label>Amount ₹<input id="donAmt" type="number" inputmode="decimal" placeholder="Amount"></label><label>Date<input id="donDate" type="date" value="${day()}" max="${day()}"></label></div><button class="go" style="width:100%" onclick="addDonation()">Save donation</button></div>
+ <div class="box"><b>🏅 Donation dashboard</b>${list.map(x=>`<div class="row"><span><b>${esc(x.name)}</b><br><small>${fmtDate(x.date)}</small></span><b>${inr(x.amount)} <button aria-label="Delete donation" onclick="delDonation('${x.id}',this)">🗑️</button></b></div>`).join('')||'<p class="small">No donations yet.</p>'}</div>`},
 Settings(){const st=S();
  const profitHintText=i=>{const d=profitUnit(i),uc=soldCost(i);return inr(d)+(i.track_stock!==0?((i.unit?' per '+esc(i.unit):'')+(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':'')):(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':''))};
  const form=i=>{
@@ -550,11 +580,12 @@ function draw(){
  $('shop').textContent=service().shop;$('mode').textContent=Store.isNative?'On phone':'Preview';
  const u=auth.user,nm=u?(u.name||String(u.email||'').split('@')[0]):'',av=nm?nm.trim()[0].toUpperCase():'👤';
  $('acct').innerHTML=`<span class="av" aria-hidden="true">${esc(av)}</span><span class="nm">${esc(nm?nm.split(' ')[0]:'Account')}</span>`;
- $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock'}[k]||k}</button>`).join('')+`<div class="navby">by ${esc(DEV.name)}</div>`;
+ $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Donation:'💝',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock'}[k]||k}</button>`).join('')+`<div class="navby">by ${esc(DEV.name)}</div>`;
  document.body.classList.toggle('locked',!!(open||expOpen||acctOpen||gate));
  $('sheetHost').innerHTML=acctOpen?acctSheet():'';
  $('view').innerHTML=views[tab]();
  if($('qr')){const t=totalPaise();t?new QRCode($('qr'),{text:'upi://pay?pa='+encodeURIComponent(service().upi)+'&pn='+encodeURIComponent(service().shop)+'&am='+String(Number((t/100).toFixed(2)))+'&cu=INR',width:180,height:180}):$('qr').remove()}
+ if($('donQr')&&donUpi())new QRCode($('donQr'),{text:'upi://pay?pa='+encodeURIComponent(donUpi())+'&pn='+encodeURIComponent(DEV.name)+'&cu=INR',width:190,height:190})
 }
 /* Android back button: close an open form, then go back to Sell, then put the app away. */
 function onBack(){
