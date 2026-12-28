@@ -98,7 +98,15 @@ public class LiveUpdatePlugin extends Plugin {
     @PluginMethod
     public void applyUpdate(PluginCall call) {
         String urlStr = call.getString("url", "");
-        long build = call.getLong("build", 0L);
+        long build = 0L;
+        Object rawBuild = call.getData().opt("build");
+        if (rawBuild instanceof Number) {
+            build = ((Number) rawBuild).longValue();
+        } else if (rawBuild instanceof String) {
+            try {
+                build = Long.parseLong(((String) rawBuild).trim());
+            } catch (NumberFormatException ignored) {}
+        }
         String version = call.getString("version", "");
 
         if (!isAllowedUrl(urlStr)) {
