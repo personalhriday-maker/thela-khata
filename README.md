@@ -12,7 +12,7 @@ Built with Capacitor (Android WebView) + plain HTML/JS and SQLite on the phone. 
 - **Analysis**: weekly / monthly sales, best-selling items with profit, expenses by type, average per day, best day.
 - **Udhaar**: unpaid customer list with "Got cash" / "Got UPI".
 - **Expense**: daily expenses and fixed expenses that repeat every day or every month (counted automatically, split by day for partial months).
-- **Donation**: maker name, Instagram, support email, UPI ID and offline UPI QR for donations. The donation dashboard records donor name and amount (saved on the phone, included in backup).
+- **Donation**: maker name, Instagram, support email, UPI ID and offline UPI QR for donations.
 - **Backup**: export / import one JSON file with all tables including photos.
 - **Account & app lock**: optional 4-digit PIN (asked when the app opens and after 1 minute in the background; saved as a salted hash in the local database), local Google account name/email shown on the home screen, and developer credit. Still no internet permission.
 - **Offline**: fonts and QR library bundled locally; Android back button closes a form, then returns to Sell, then minimises the app.

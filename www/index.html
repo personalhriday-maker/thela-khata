@@ -274,16 +274,7 @@ function go(t){tab=t;last=null;draw();scrollTo(0,0)}
 /* ---------- donation page ---------- */
 const donUpi=()=>String(DEV.upi||'').trim();
 function copyUpi(){const v=donUpi();if(!v)return;const done=()=>toast('UPI ID copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done).catch(()=>alert('Copy failed. Long-press the UPI ID to copy.'));else alert('Long-press the UPI ID to copy.')}
-async function addDonation(){
- const n=($('donName')?$('donName').value:'').trim(),a=parseMoney($('donAmt')?$('donAmt').value:''),d=($('donDate')?$('donDate').value:'')||day();
- if(!n)return alert('Enter the donor name.');
- if(!(a>0))return alert('Enter the amount.');
- try{await Store.saveDonation({name:n,amount:a,date:d});draw();toast('Donation saved')}catch(e){alert('Not saved: '+(e.message||e))}
-}
-async function delDonation(id,b){
- if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}
- try{await Store.deleteDonation(id);draw();toast('Donation removed')}catch(e){alert('Not deleted: '+(e.message||e))}
-}
+
 function add(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];draw()}
 function change(){const g=parseMoney($('got').value),d=g-totalPaise(),el=$('chg');el.textContent=(isNaN(g)||!g)?'':d<0?'₹'+moneyStr(-d)+' still to take':'Return ₹'+moneyStr(d);el.style.color=(isNaN(g)||!g)?'':d<0?'#d92d4b':'#087f5b';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 async function bill(){
@@ -518,7 +509,7 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  <div class="chips">${chips.map(c=>`<button onclick="$('what').value=this.textContent">${c}</button>`).join('')}</div>
  <input id="what" placeholder="Item" value="${esc(wv)}"><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹" value="${esc(av)}"><button class="go" style="width:100%" onclick="expense()">${o?'Update':'Save'}</button>${expOpen?'<button style="width:100%;margin-top:6px" onclick="closeExp()">Cancel</button>':''}</div>${expOpen?'</div></div>':''}
  ${list.slice(0,50).map(x=>`<div class="box">${row(`<b>${esc(x.what)}</b><br>${x.kind==='fixed'?`<span class="tag UPI">🔁 Fixed · ${x.freq==='day'?'every day':'every month'}</span>`:'<span class="tag today">📅 Daily</span>'}<br><small>${x.kind==='fixed'?'From '+fmtDate(x.date):fmtDate(x.date)}</small>`,`${inr(x.amount)}${x.kind==='fixed'?`<br><small>${x.freq==='day'?'per day':'per month'}</small>`:''}<br><button aria-label="Edit" onclick="fix('${x.id}')">✏️</button> <button aria-label="Delete" onclick="del('${x.id}',this,'Expenses')">🗑️</button>`)}</div>`).join('')}`},
-Donation(){const st=S(),upi=donUpi(),list=(st.donations||[]).slice().sort((a,b)=>(b.created_at-a.created_at)||String(b.id).localeCompare(String(a.id)));
+Donation(){const upi=donUpi();
  return `<div class="tile today"><span>💝 Support StallSathi</span><b>Thank you!</b></div>
  <div class="box"><b>Why donate?</b><p class="small">StallSathi is free and works offline. There are no ads and no monthly fee. If this app helps your shop, you can send a small donation to the maker. It is your choice. All features work the same without a donation.</p></div>
  <div class="box dev"><b>👨‍💻 Maker</b>
@@ -531,9 +522,7 @@ Donation(){const st=S(),upi=donUpi(),list=(st.donations||[]).slice().sort((a,b)=
   <button style="width:100%" onclick="copyUpi()">📋 Copy UPI ID</button>
   <div id="donQr" class="qrbox"></div>
   <p class="small" style="text-align:center">Scan this QR with any UPI app (GPay, PhonePe, Paytm) and send any amount.</p>
- </div>
- <div class="box"><b>➕ Add a donation you received</b><p class="small">The app works offline, so it cannot see your bank. When someone donates, add their name and amount here.</p><input id="donName" placeholder="Donor name" aria-label="Donor name"><div class="two"><label>Amount ₹<input id="donAmt" type="number" inputmode="decimal" placeholder="Amount"></label><label>Date<input id="donDate" type="date" value="${day()}" max="${day()}"></label></div><button class="go" style="width:100%" onclick="addDonation()">Save donation</button></div>
- <div class="box"><b>🏅 Donation dashboard</b>${list.map(x=>`<div class="row"><span><b>${esc(x.name)}</b><br><small>${fmtDate(x.date)}</small></span><b>${inr(x.amount)} <button aria-label="Delete donation" onclick="delDonation('${x.id}',this)">🗑️</button></b></div>`).join('')||'<p class="small">No donations yet.</p>'}</div>`},
+ </div>`},
 Settings(){const st=S();
  const profitHintText=i=>{const d=profitUnit(i),uc=soldCost(i);return inr(d)+(i.track_stock!==0?((i.unit?' per '+esc(i.unit):'')+(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':'')):(uc>0?' ('+Math.round(d/uc*100)+'% on cost)':''))};
  const form=i=>{
