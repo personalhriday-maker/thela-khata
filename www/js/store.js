@@ -273,25 +273,13 @@
   }
 
   /* ---------- seeding + legacy migration ---------- */
-  function sampleRows() {
-    var t = now(), d = today();
-    var sample = [
-      ['1', 'Chai', 1000, 400, 100],
-      ['2', 'Samosa', 1200, 600, 50],
-      ['3', 'Momo plate', 5000, 2800, 20],
-      ['4', 'Chowmein', 6000, 3200, 15],
-      ['5', 'Egg roll', 4500, 2500, 20],
-      ['6', 'Water bottle', 2000, 1400, 24]
-    ];
-    var rows = { items: [], sales: [], sale_items: [], stock_moves: [], receipts: [], expenses: [], settings: [], meta: [] };
-    sample.forEach(function (a, i) {
-      var id = a[0], name = a[1], price = a[2], cost = a[3], qty = a[4];
-      rows.items.push({ id: id, name: name, price: price, cost: cost, img: null, opening_qty: qty, stock_qty: qty, created_at: t + i, updated_at: t, pack: 1, unit: '', base_unit: 'pcs', track_stock: 1 });
-      rows.stock_moves.push({ id: 'SM_open_' + id, item_id: id, date: d, type: 'open', qty: qty, unit_cost: cost, unit_price: 0, amount: qty * cost, ref_id: id, note: 'Opening stock', cancelled: 0, created_at: t + i });
-    });
-    rows.settings.push({ id: 's', shop: 'My Stall', upi: '' });
-    rows.meta.push({ key: 'schema_version', value: String(SCHEMA_VERSION) }, { key: 'seeded', value: 'sample' });
-    return rows;
+  function emptyRows() {
+    return {
+      items: [], sales: [], sale_items: [], stock_moves: [], receipts: [], expenses: [],
+      settings: [{ id: 's', shop: 'My Stall', upi: '' }],
+      donations: [],
+      meta: [{ key: 'schema_version', value: String(SCHEMA_VERSION) }, { key: 'seeded', value: 'empty' }]
+    };
   }
 
   function legacyRows(L) {
@@ -417,7 +405,7 @@
             await replaceRows(migrated);
             try { localStorage.removeItem('thela'); } catch (e) {}
           } else {
-            await replaceRows(sampleRows());
+            await replaceRows(emptyRows());
           }
         } else {
           await adapter.apply([{ op: 'upsert', table: 'meta', row: { key: 'schema_version', value: String(SCHEMA_VERSION) } }]);
