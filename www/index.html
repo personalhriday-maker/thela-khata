@@ -116,12 +116,20 @@ button:focus-visible,input:focus-visible{outline:3px solid #4f46e580;outline-off
 .ds-hist{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e5f1;display:flex;flex-direction:column;gap:6px}
 .ds-ent{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px;background:#f8f9fd;border:1px solid #e6e8f2;border-radius:12px;padding:7px 10px;font-size:14px}
 .ds-ent button{padding:5px 10px;font-size:13px;border-radius:10px}
+.confirm-bg{position:fixed;inset:0;background:#171a2b99;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .15s ease}
+.confirm-card{background:#fff;width:100%;max-width:340px;border-radius:22px;padding:20px 18px;text-align:center;box-shadow:0 16px 40px #171a2b40;animation:pop .2s ease}
+.confirm-card b{display:block;font-size:19px;margin-bottom:16px}
+.confirm-btns{display:flex;gap:10px}
+.confirm-btns button{flex:1;padding:12px 0;font-size:17px;font-weight:700;border-radius:14px;color:#fff;border:0}
+.confirm-yes{background:#d92d4b}
+.confirm-no{background:#087f5b}
 @media (prefers-reduced-motion:reduce){.big,.tile b,.totalbar,.pop,.sheet,.backdrop,.gate-card,.brand,.dots.bad{animation:none}#toast{transition:none}.dots i{transition:none}}
 </style></head><body>
 <header><h1 id="shop"></h1><div class="hright"><button id="acct" onclick="acctOpen=true;draw()" aria-label="Account and app lock"></button><span id="mode"></span></div></header>
 <div id="updBar"></div>
 <main><nav id="nav"></nav><div id="view"></div></main>
 <div id="sheetHost"></div>
+<div id="confirmHost"></div>
 <div id="gate" class="gate" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="js/qrcode.min.js"></script>
@@ -383,14 +391,23 @@ async function item(id){
  try{await Store.saveItem({id,name:n,price:p,cost:c,openingQty:o,pack,unit,baseUnit:base,track_stock:trackStock});open=null;draw();toast('Item saved')}
  catch(e){alert('Not saved: '+(e.message||e))}
 }
-async function del(id,b,sheet='Items'){
- if(!b.dataset.sure){b.dataset.sure=1;b.textContent=sheet=='Sales'?'Tap again to cancel bill':'Tap again to delete';return}
- try{
-  if(sheet=='Sales')await Store.cancelSale(id);
-  else if(sheet=='Expenses')await Store.deleteExpense(id);
-  else await Store.deleteItem(id);
-  delete cart[id];open=null;draw();
- }catch(e){alert('Not deleted: '+(e.message||e))}
+let confirmFn=null;
+function askDelete(fn){
+ confirmFn=fn;
+ const host=$('confirmHost');if(!host)return;
+ host.innerHTML=`<div class="confirm-bg" onclick="if(event.target===this)closeConfirm()"><div class="confirm-card" role="alertdialog" aria-modal="true" aria-label="Confirm delete"><b>Are you sure to delete it?</b><div class="confirm-btns"><button type="button" class="confirm-yes" onclick="runConfirm()">Yes</button><button type="button" class="confirm-no" onclick="closeConfirm()">No</button></div></div></div>`;
+}
+function closeConfirm(){confirmFn=null;const host=$('confirmHost');if(host)host.innerHTML=''}
+async function runConfirm(){const fn=confirmFn;closeConfirm();if(fn)await fn()}
+function del(id,b,sheet='Items'){
+ askDelete(async()=>{
+  try{
+   if(sheet=='Sales')await Store.cancelSale(id);
+   else if(sheet=='Expenses')await Store.deleteExpense(id);
+   else await Store.deleteItem(id);
+   delete cart[id];open=null;draw();
+  }catch(e){alert('Not deleted: '+(e.message||e))}
+ });
 }
 function photo(id,el){const file=el.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,160,160);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);Store.updateItemImage(id,c.toDataURL('image/jpeg',.7)).then(()=>draw()).catch(e=>alert('Not saved: '+(e.message||e)))};im.onerror=()=>alert('This photo could not be opened. Try a JPG or PNG.');im.src=r.result};r.readAsDataURL(file)}
 async function settings(){try{await Store.saveSettings($('sn').value,$('su').value.trim());draw();toast('Shop saved')}catch(e){alert('Not saved: '+(e.message||e))}}
@@ -466,9 +483,8 @@ function saveDailyStock(){
  const p=moveId?Store.updateStockMove(moveId,q,c,d):Store.addStock(itemId,q,c,d);
  p.then(()=>{dailyStockOpen=null;draw();toast(moveId?'Stock updated':'Stock saved')}).catch(e=>alert('Not saved: '+(e.message||e)));
 }
-function delDailyStock(moveId,b){
- if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
- Store.deleteStockMove(moveId).then(()=>{dailyStockOpen=null;draw();toast('Stock entry deleted')}).catch(e=>alert('Not deleted: '+(e.message||e)));
+function delDailyStock(moveId){
+ askDelete(()=>Store.deleteStockMove(moveId).then(()=>{dailyStockOpen=null;draw();toast('Stock entry deleted')}).catch(e=>alert('Not deleted: '+(e.message||e))));
 }
 function dailyStockView(st){
  const items=st.items.filter(i=>i.track_stock===1);
@@ -477,23 +493,35 @@ function dailyStockView(st){
  if(!items.length)return html+`<div class="box"><p>No items are set to record stock. Add items in 🍽️ Items with "✅ Record in stock" turned on.</p></div>`;
  const movesByItem={};
  (st.stock_moves||[]).forEach(m=>{if(m.type==='in'&&!m.cancelled)(movesByItem[m.item_id]=movesByItem[m.item_id]||[]).push(m)});
+ const groupByDate=arr=>{
+  const map={};
+  arr.forEach(m=>{
+   const d=m.date||'';
+   if(!map[d])map[d]={id:m.id,date:d,qty:0,unit_cost:m.unit_cost,amount:0,created_at:m.created_at};
+   map[d].qty=Math.round((map[d].qty+(Number(m.qty)||0))*1000)/1000;
+   map[d].amount+=Number(m.amount)||Math.round((Number(m.qty)||0)*(Number(m.unit_cost)||0));
+   if(m.created_at>=map[d].created_at){map[d].id=m.id;map[d].unit_cost=m.unit_cost;map[d].created_at=m.created_at}
+  });
+  return Object.values(map).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created_at-a.created_at));
+ };
  html+=items.map(i=>{
   const base=esc(iBase(i)),unit=i.unit?` (${esc(i.unit)})`:'';
-  const list=(movesByItem[i.id]||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created_at-a.created_at));
+  const list=groupByDate(movesByItem[i.id]||[]);
   const hist=list.length?`<div class="ds-hist"><small class="small" style="font-weight:700">Recent stock added</small>${list.slice(0,5).map(m=>`<div class="ds-ent"><span><b>+${qtyStr(m.qty)} ${base}</b> · ${inr(m.unit_cost)}/${esc(oneU(base))}<br><small>${fmtDate(m.date)} · Total ${inr(m.amount)}</small></span><button type="button" onclick="openDailyStock('${i.id}','${m.id}')">✏️ Edit</button></div>`).join('')}</div>`:'';
   return `<div class="box acc-item">
   <div class="row" style="border-bottom:0"><span><b>${esc(i.name)}${unit}</b><br><small>In stock: ${qtyStr(i.stock_qty)} ${base} · Cost ${inr(i.cost)}/${esc(oneU(base))} · Sell ${inr(i.price)}${unit}</small></span><b class="${i.stock_qty<0?'red':''}">${qtyStr(i.stock_qty)} ${base}</b></div>
-  <button class="go" style="width:100%;margin-top:8px" onclick="openDailyStock('${i.id}')">➕ Add stock</button>
+  <button class="go" style="width:100%;margin-top:8px" onclick="openDailyStock('${i.id}')">+ Add stock</button>
   ${hist}
   </div>`;
  }).join('');
  if(dailyStockOpen){
   const it=items.find(x=>x.id===dailyStockOpen.itemId);
-  const mv=dailyStockOpen.moveId?(st.stock_moves||[]).find(m=>m.id===dailyStockOpen.moveId&&m.type==='in'&&!m.cancelled):null;
+  const rawMv=dailyStockOpen.moveId?(st.stock_moves||[]).find(m=>m.id===dailyStockOpen.moveId&&m.type==='in'&&!m.cancelled):null;
+  const mv=rawMv?groupByDate((movesByItem[rawMv.item_id]||[]).filter(m=>m.date===rawMv.date))[0]:null;
   if(it){
    const base=esc(iBase(it)),isEdit=!!mv;
    const qVal=mv?String(mv.qty):'',cVal=numInput(mv?mv.unit_cost:it.cost),dVal=mv?mv.date:day();
-   html+=`<div class="backdrop" onclick="if(event.target===this)closeDailyStock()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Daily stock"><div class="sheet-head"><b>${isEdit?'✏️ Edit stock':'➕ Add stock'} · ${esc(it.name)}</b><button class="sheet-close" aria-label="Close" onclick="closeDailyStock()">×</button></div><div class="edit">
+   html+=`<div class="backdrop" onclick="if(event.target===this)closeDailyStock()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Daily stock"><div class="sheet-head"><b>${isEdit?'✏️ Edit stock':'+ Add stock'} · ${esc(it.name)}</b><button class="sheet-close" aria-label="Close" onclick="closeDailyStock()">×</button></div><div class="edit">
    <p class="small">In stock now: <b>${qtyStr(it.stock_qty)} ${base}</b>${isEdit?' (updating adjusts this automatically)':''}</p>
    <div class="two"><label>${isEdit?'Qty':'Add qty'} (${base})<input id="dsq" type="number" inputmode="decimal" step="any" min="0" placeholder="Qty" value="${esc(qVal)}"></label><label>Cost ₹ / ${base}<input id="dsc" type="number" inputmode="decimal" step="any" min="0" value="${esc(cVal)}"></label></div>
    <label>Date<input id="dsd" type="date" value="${esc(dVal)}" max="${day()}"></label>
@@ -595,7 +623,7 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  const chips=expKind==='fixed'?['🏪 Shop rent','👷 Helper salary','🚚 Transport','📱 Mobile/Recharge']:['🥛 Milk','🔥 Gas','🛢️ Oil','🥔 Vegetables','🌾 Flour'];
  return `<div class="tile Udhaar"><span>Spent today</span><b>${inr(spentToday)}</b></div>
  ${(fixedM||fixedD)?`<div class="box"><b>🔁 Fixed expenses that repeat</b>${fixedM?row('Every month',inr(fixedM)):''}${fixedD?row('Every day',inr(fixedD)):''}<p class="small">These are added by themselves in Dashboard and Analysis. Tap ✏️ or 🗑️ below to change them.</p></div>`:''}
- ${expOpen?`<div class="backdrop" onclick="if(event.target===this)closeExp()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Expense"><div class="sheet-head"><b>${o?'✏️ Edit expense':'➕ New expense'}</b><button class="sheet-close" aria-label="Close" onclick="closeExp()">×</button></div><div class="edit">`:`<button class="go" style="width:100%;margin-top:10px" onclick="fix(null)">➕ Add expense</button><div class="edit" hidden>`}
+ ${expOpen?`<div class="backdrop" onclick="if(event.target===this)closeExp()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Expense"><div class="sheet-head"><b>${o?'✏️ Edit expense':'+ New expense'}</b><button class="sheet-close" aria-label="Close" onclick="closeExp()">×</button></div><div class="edit">`:`<button class="go" style="width:100%;margin-top:10px" onclick="fix(null)">+ Add expense</button><div class="edit" hidden>`}
  <div class="seg">${[['daily','📅 Daily expense'],['fixed','🔁 Fixed expense']].map(a=>`<button class="${expKind===a[0]?'on':''}" onclick="setExpKind('${a[0]}')">${a[1]}</button>`).join('')}</div>
  <p class="small">${expKind==='fixed'?'Fixed expenses are entered once and added automatically.':'Daily expenses are for today’s spending, like milk or gas.'}</p>
  ${expKind==='fixed'?`<div class="seg">${[['month','Every month'],['day','Every day']].map(a=>`<button class="${expFreq===a[0]?'on':''}" onclick="setExpFreq('${a[0]}')">${a[1]}</button>`).join('')}</div>
@@ -652,7 +680,7 @@ Items(){const st=S();
   </div>`};
  return `<div class="head" style="margin-top:4px"><b>🍽️ Items (${st.items.length})</b><button class="plus" aria-label="Add item" onclick="edit('new')">${open=='new'?'×':'+'}</button></div>
  ${st.items.map(i=>{const prof=profitUnit(i);return `<div class="box"><button class="card" aria-expanded="${open==i.id}" onclick="edit('${i.id}')">${i.img?`<img src="${esc(i.img)}" alt="">`:'<em>🍴</em>'}<span><b>${esc(i.name)}</b><br>₹${moneyStr(i.price)}${i.unit?` <small>/ ${esc(i.unit)}</small>`:''} ${i.price>0?`<small>Profit ₹${moneyStr(prof)}${i.unit?'/'+esc(i.unit):''}</small>`:'<small>Hidden</small>'}<br><small>Stock: ${i.track_stock===0?'Not tracked':qtyStr(i.stock_qty)+' '+esc(iBase(i))+' left'}${i.unit&&i.track_stock===1?` (= ${stockSellTxt(i)})`:''}</small></span>✏️</button></div>`}).join('')||'<div class="box empty">No items yet. Tap + to add your first item.</div>'}
- ${open?`<div class="backdrop" onclick="if(event.target===this)closeEdit()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Item"><div class="sheet-head"><b>${open=='new'?'➕ Add item':'✏️ Edit item'}</b><button class="sheet-close" aria-label="Close" onclick="closeEdit()">×</button></div>${open=='new'?form({id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock}):form(st.items.find(x=>x.id===open)||{id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock})}</div></div>`:''}`},
+ ${open?`<div class="backdrop" onclick="if(event.target===this)closeEdit()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Item"><div class="sheet-head"><b>${open=='new'?'+ Add item':'✏️ Edit item'}</b><button class="sheet-close" aria-label="Close" onclick="closeEdit()">×</button></div>${open=='new'?form({id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock}):form(st.items.find(x=>x.id===open)||{id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock})}</div></div>`:''}`},
 Settings(){return `<div class="box"><b>🏪 Shop</b><input id="sn" aria-label="Shop name" value="${esc(service().shop)}" placeholder="Shop name"><input id="su" aria-label="UPI ID" value="${esc(service().upi)}" placeholder="UPI ID (name@bank)"><button class="go" onclick="settings()">Save</button></div>
  <div class="box"><b>💾 Backup</b><p class="small">One file with all items, photos, bills, stock records, receipts, expenses and settings.</p><button class="go" style="width:100%" onclick="exportBackup()">⬇️ Export backup</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)"><button style="width:100%;margin-top:8px" onclick="$('importFile').click()">⬆️ Import backup</button><p class="small" id="backupMsg">${esc(backupMsg)}</p></div>
  <div class="box"><b>🔐 App lock &amp; account</b><p class="small">${auth.pin?'4-digit PIN lock is ON.':'4-digit PIN lock is OFF.'} ${auth.user?esc(auth.user.name||auth.user.email)+' is signed in.':'No Google account added.'}</p><button style="width:100%" onclick="acctOpen=true;draw()">Open account &amp; app lock</button></div>
@@ -749,6 +777,7 @@ function draw(){
 }
 /* Android back button: close an open form, then go back to Sell, then put the app away. */
 function onBack(){
+ if(confirmFn){closeConfirm();return}
  if(gate){
   if(gate==='welcome'||gate==='lock'){const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A){if(A.minimizeApp)A.minimizeApp();else if(A.exitApp)A.exitApp()}return}
   gateBack();return;

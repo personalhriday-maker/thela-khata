@@ -549,9 +549,25 @@
     if (it.track_stock !== 1) throw new Error(it.name + ' is set to "Don\'t record" in stock.');
     var t = now(), d = date || today();
     qty = roundQty(qty);
-    var move = { id: uid('M'), item_id: itemId, date: d, type: 'in', qty: qty, unit_cost: unitCost, unit_price: 0, amount: Math.round(qty * unitCost), ref_id: null, note: 'Stock added', cancelled: 0, created_at: t };
+    var existing = state.stock_moves.filter(function (m) {
+      return m.item_id === itemId && m.type === 'in' && !m.cancelled && m.date === d;
+    });
+    var ops = [];
+    if (existing.length) {
+      var keep = existing[0];
+      var sumQty = qty, sumAmt = Math.round(qty * unitCost);
+      existing.forEach(function (m, idx) {
+        sumQty = roundQty(sumQty + (Number(m.qty) || 0));
+        sumAmt += (Number(m.amount) || Math.round((Number(m.qty) || 0) * (Number(m.unit_cost) || 0)));
+        if (idx > 0) ops.push({ op: 'upsert', table: 'stock_moves', row: Object.assign({}, m, { cancelled: 1 }) });
+      });
+      ops.push({ op: 'upsert', table: 'stock_moves', row: Object.assign({}, keep, { qty: sumQty, unit_cost: unitCost, amount: sumAmt, created_at: t }) });
+    } else {
+      ops.push({ op: 'upsert', table: 'stock_moves', row: { id: uid('M'), item_id: itemId, date: d, type: 'in', qty: qty, unit_cost: unitCost, unit_price: 0, amount: Math.round(qty * unitCost), ref_id: null, note: 'Stock added', cancelled: 0, created_at: t } });
+    }
     var item = Object.assign({}, it, { cost: unitCost, stock_qty: roundQty((Number(it.stock_qty) || 0) + qty), updated_at: t });
-    await adapter.apply([{ op: 'upsert', table: 'stock_moves', row: move }, { op: 'upsert', table: 'items', row: item }]);
+    ops.push({ op: 'upsert', table: 'items', row: item });
+    await adapter.apply(ops);
     await reload();
   }
 
@@ -562,10 +578,32 @@
     if (!it) throw new Error('Item not found.');
     var t = now(), d = date || mv.date || today();
     qty = roundQty(qty);
-    var delta = roundQty(qty - (Number(mv.qty) || 0));
-    var nextMove = Object.assign({}, mv, { qty: qty, unit_cost: unitCost, date: d, amount: Math.round(qty * unitCost) });
+    var sameDay = state.stock_moves.filter(function (m) {
+      return m.item_id === mv.item_id && m.type === 'in' && !m.cancelled && m.date === mv.date;
+    });
+    var oldTotalQty = sameDay.reduce(function (s, m) { return roundQty(s + (Number(m.qty) || 0)); }, 0);
+    var delta = roundQty(qty - oldTotalQty);
+    var ops = [];
+    sameDay.forEach(function (m) {
+      if (m.id !== mv.id) ops.push({ op: 'upsert', table: 'stock_moves', row: Object.assign({}, m, { cancelled: 1 }) });
+    });
+    if (d !== mv.date) {
+      var targetDay = state.stock_moves.filter(function (m) {
+        return m.item_id === mv.item_id && m.type === 'in' && !m.cancelled && m.date === d;
+      });
+      var newQty = qty, newAmt = Math.round(qty * unitCost);
+      targetDay.forEach(function (m) {
+        newQty = roundQty(newQty + (Number(m.qty) || 0));
+        newAmt += (Number(m.amount) || Math.round((Number(m.qty) || 0) * (Number(m.unit_cost) || 0)));
+        ops.push({ op: 'upsert', table: 'stock_moves', row: Object.assign({}, m, { cancelled: 1 }) });
+      });
+      ops.push({ op: 'upsert', table: 'stock_moves', row: Object.assign({}, mv, { qty: newQty, unit_cost: unitCost, date: d, amount: newAmt, created_at: t }) });
+    } else {
+      ops.push({ op: 'upsert', table: 'stock_moves', row: Object.assign({}, mv, { qty: qty, unit_cost: unitCost, date: d, amount: Math.round(qty * unitCost), created_at: t }) });
+    }
     var nextItem = Object.assign({}, it, { cost: unitCost, stock_qty: roundQty((Number(it.stock_qty) || 0) + delta), updated_at: t });
-    await adapter.apply([{ op: 'upsert', table: 'stock_moves', row: nextMove }, { op: 'upsert', table: 'items', row: nextItem }]);
+    ops.push({ op: 'upsert', table: 'items', row: nextItem });
+    await adapter.apply(ops);
     await reload();
   }
 
@@ -573,9 +611,16 @@
     var mv = state.stock_moves.filter(function (m) { return m.id === moveId && m.type === 'in' && !m.cancelled; })[0];
     if (!mv) throw new Error('Stock entry not found.');
     var it = state.items.filter(function (i) { return i.id === mv.item_id; })[0];
-    var ops = [{ op: 'upsert', table: 'stock_moves', row: Object.assign({}, mv, { cancelled: 1 }) }];
+    var sameDay = state.stock_moves.filter(function (m) {
+      return m.item_id === mv.item_id && m.type === 'in' && !m.cancelled && m.date === mv.date;
+    });
+    var totalQty = 0;
+    var ops = sameDay.map(function (m) {
+      totalQty = roundQty(totalQty + (Number(m.qty) || 0));
+      return { op: 'upsert', table: 'stock_moves', row: Object.assign({}, m, { cancelled: 1 }) };
+    });
     if (it) {
-      ops.push({ op: 'upsert', table: 'items', row: Object.assign({}, it, { stock_qty: roundQty((Number(it.stock_qty) || 0) - (Number(mv.qty) || 0)), updated_at: now() }) });
+      ops.push({ op: 'upsert', table: 'items', row: Object.assign({}, it, { stock_qty: roundQty((Number(it.stock_qty) || 0) - totalQty), updated_at: now() }) });
     }
     await adapter.apply(ops);
     await reload();
