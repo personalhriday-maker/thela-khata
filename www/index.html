@@ -116,6 +116,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #4f46e580;outline-off
 .ds-hist{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e5f1;display:flex;flex-direction:column;gap:6px}
 .ds-ent{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px;background:#f8f9fd;border:1px solid #e6e8f2;border-radius:12px;padding:7px 10px;font-size:14px}
 .ds-ent button{padding:5px 10px;font-size:13px;border-radius:10px}
+.ds-sum{background:linear-gradient(135deg,#eef2ff,#f8f9ff);border:1px solid #d7ddff;border-radius:20px;padding:14px 16px;margin-bottom:10px}
+.ds-sum .ds-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.ds-sum .ds-lbl{font-size:14px;font-weight:700;color:#4338ca}
+.ds-sum .ds-val{font-size:30px;font-weight:800;color:var(--ink);letter-spacing:-.5px;line-height:1.1}
+.ds-sum .ds-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin-top:8px;padding-top:8px;border-top:1px dashed #c7d2fe;font-size:13px;color:#4a5068;font-weight:600}
+.ds-sum .ds-date{background:#fff;border:1px solid #c7d2fe;color:#3730a3;border-radius:99px;padding:3px 10px;white-space:nowrap}
 .confirm-bg{position:fixed;inset:0;background:#171a2b99;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .15s ease}
 .confirm-card{background:#fff;width:100%;max-width:340px;border-radius:22px;padding:20px 18px;text-align:center;box-shadow:0 16px 40px #171a2b40;animation:pop .2s ease}
 .confirm-card b{display:block;font-size:19px;margin-bottom:16px}
@@ -506,7 +512,8 @@ function delDailyStock(moveId){
 function dailyStockView(st){
  const items=st.items.filter(i=>i.track_stock===1);
  const stockVal=sum(items,i=>Math.round(i.stock_qty*i.cost));
- let html=`<div class="box hl"><div class="row"><span><b>Stock in hand (at cost)</b></span><b>${inr(stockVal)}</b></div><div class="row" style="border-bottom:0"><span><small>${items.length} items recording stock</small></span><b>${fmt(at(day(),0),{weekday:'short'})} ${day()}</b></div></div>`;
+ const todayTxt=fmt(at(day(),0),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+ let html=`<div class="ds-sum"><div class="ds-top"><span class="ds-lbl">📦 Stock in hand (at cost)</span><span class="ds-val">${inr(stockVal)}</span></div><div class="ds-meta"><span>${items.length} ${items.length===1?'item':'items'} recording stock</span><span class="ds-date">📅 ${todayTxt}</span></div></div>`;
  if(!items.length)return html+`<div class="box"><p>No items are set to record stock. Add items in 🍽️ Items with "✅ Record in stock" turned on.</p></div>`;
  const movesByItem={};
  (st.stock_moves||[]).forEach(m=>{if(m.type==='in'&&!m.cancelled)(movesByItem[m.item_id]=movesByItem[m.item_id]||[]).push(m)});
@@ -654,7 +661,7 @@ Donation(){const upi=donUpi();
  const icoMail=`<svg class="don-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#4f46e5"/><path d="M3.5 6.5l8.5 6.2 8.5-6.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
  const icoUser=`<svg class="don-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="#4f46e5"/><path d="M5 19.2c0-3.2 3.1-5.2 7-5.2s7 2 7 5.2" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/></svg>`;
  return `<div class="tile today"><span>💝 Support StallSathi</span><b>Thank you!</b></div>
- <div class="box"><b>Why donate?</b><p class="small">StallSathi is free and works offline. There are no ads and no monthly fee. If this app helps your shop, you can send a small donation to the maker. It is your choice. All features work the same without a donation.</p></div>
+ <div class="box"><b>🙏 A small request</b><p class="small" style="line-height:1.6;margin-bottom:0">StallSathi is built by one person to make your daily work easier — free, offline, and with no ads. If it helps your stall, even the price of a cup of chai means a lot and helps me keep improving it. Thank you! ❤️</p></div>
  <div class="don-cols">
   <div class="box dev"><b>👨‍💻 Maker</b>
    <div class="don-row"><span class="don-lbl">${icoUser}Name</span><span class="don-val">${esc(DEV.name)}</span></div>
