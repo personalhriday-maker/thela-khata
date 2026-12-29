@@ -19,10 +19,12 @@ import java.util.Arrays;
 
 /**
  * Optional Google Drive backup sign-in.
- * Asks Google for an OAuth access token for the app's own hidden Drive folder (drive.appdata)
- * and the basic profile (name, email). No client ID or secret is stored in the app: Google
- * matches the Android OAuth client by package name and signing certificate.
+ * Asks Google for an OAuth access token for the backup file the app creates in the user's Drive
+ * (drive.file) and the basic profile (name, email). No client ID or secret is stored in the app:
+ * Google matches the Android OAuth client by package name and signing certificate.
  * The token stays in memory in the web layer and is never saved on the phone.
+ * With "silent": true, Google returns a token only if access was already granted. The app never
+ * opens a sign-in screen in silent mode.
  */
 @CapacitorPlugin(name = "GoogleDrive")
 public class GoogleDrivePlugin extends Plugin {
@@ -75,9 +77,10 @@ public class GoogleDrivePlugin extends Plugin {
             call.reject("Google sign-in is already open.");
             return;
         }
+        boolean silent = Boolean.TRUE.equals(call.getBoolean("silent", false));
         AuthorizationRequest request = AuthorizationRequest.builder()
             .setRequestedScopes(Arrays.asList(
-                new Scope("https://www.googleapis.com/auth/drive.appdata"),
+                new Scope("https://www.googleapis.com/auth/drive.file"),
                 new Scope("openid"),
                 new Scope("email"),
                 new Scope("profile")
@@ -87,6 +90,12 @@ public class GoogleDrivePlugin extends Plugin {
             .authorize(request)
             .addOnSuccessListener(result -> {
                 if (result.hasResolution()) {
+                    if (silent) {
+                        JSObject ret = new JSObject();
+                        ret.put("needsSignIn", true);
+                        call.resolve(ret);
+                        return;
+                    }
                     if (result.getPendingIntent() == null) {
                         call.reject("Google sign-in could not start.");
                         return;

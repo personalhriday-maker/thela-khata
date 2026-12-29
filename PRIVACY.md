@@ -25,9 +25,10 @@ This data is kept in a private database inside the app. Other apps cannot read i
 
 You can turn on Google Drive backup in **Settings → ☁️ Google Drive backup**.
 
-- **Sign in with Google.** When you tap **Sign in with Google & turn on backup**, Google asks you to sign in and to allow StallSathi to use its own hidden folder in your Google Drive (the `drive.appdata` permission) and your basic profile (name and email). The app cannot see or open any other files in your Google Drive.
-- **What is uploaded.** The app makes a backup file with your shop data: items and photos, bills, stock records, receipts, expenses and settings. It uploads that file to StallSathi's own hidden folder in your Google Drive.
-- **When it is uploaded.** Only when you turn on backup. After that, the app uploads again when your data changes (shortly after you save something, if the internet is available) and when you tap **Back up now**. If you are offline, the backup waits and the app keeps working normally.
+- **Sign in with Google.** When you tap **Sign in with Google & turn on backup**, Google asks you to sign in and to allow StallSathi to create and use the backup file it saves in your Google Drive (the `drive.file` permission) and your basic profile (name and email). The app cannot see or open any other files in your Google Drive.
+- **What is uploaded.** The app makes a backup file named `StallSathi-backup.json` with your shop data: items and photos, bills, stock records, receipts, expenses and settings. It uploads that file to your own Google Drive, in My Drive. You can see this file in the Google Drive app or on drive.google.com.
+- **When it is uploaded.** Only when you turn on backup. After that, the app uploads again automatically when your data changes (shortly after you save something, if the internet is available) and once a day, and when you tap **Back up now**. If you are offline, the backup waits and the app keeps working normally. To upload again on a later day, the phone must have internet and the app must be opened. If Google asks you to sign in again, tap **Back up now**.
+- **Uninstalling the app.** Uninstalling the app deletes the data on your phone, but it does not delete `StallSathi-backup.json` from your Google Drive. Install the app again (or install it on a new phone), open **Restore from Google Drive** and sign in with the same Google account to get your data back.
 - **Restore on a new phone.** Install StallSathi, open **Settings → ☁️ Google Drive backup → Restore from Google Drive**, and sign in with the same Google account. This replaces all data on the phone with the Drive backup.
 - **Turn it off.** Tap **Turn off Google Drive backup**. The app stops uploading from this phone and clears its Google sign-in on this phone. It does not delete the backup that is already in your Google Drive. To delete that backup, see **Deleting your data** below.
 - **Who can see the backup.** The backup is stored in your own Google Drive and is controlled by your Google account. The developer of StallSathi never receives a copy and cannot read it. The backup file is not separately encrypted by the app, so keep your Google account safe.
@@ -51,8 +52,8 @@ Separately, if you turn on **Google Drive backup**, the app also uploads that ba
 - You can delete items, expenses, and cancel bills inside the app.
 - Clearing the app's storage in Android Settings, or uninstalling the app, removes the app's database from your phone.
 - If Google Drive backup is on, turn it off in Settings. This stops uploads, but the backup already in Google Drive stays there.
-- To delete the backup from Google Drive: on a computer, open https://drive.google.com → ⚙️ **Settings** → **Manage apps** → find **StallSathi** → **Options** → **Delete hidden app data**. Google also deletes this hidden backup folder when you uninstall the StallSathi app.
-- To stop the app from using your Google account at all, remove its access at https://myaccount.google.com/permissions.
+- To delete the backup from Google Drive: open https://drive.google.com (or the Google Drive app), find the file **StallSathi-backup.json** in **My Drive**, and delete it (move it to trash, then empty the trash). The backup is your own file, so you can delete it like any other file.
+- To stop the app from using your Google account at all, remove its access at https://myaccount.google.com/permissions. This stops access, but it does not delete the backup file in your Google Drive.
 - Uninstalling the app deletes the data on the phone, so export a backup or turn on Google Drive backup first if you want to keep it.
 
 ## Permissions

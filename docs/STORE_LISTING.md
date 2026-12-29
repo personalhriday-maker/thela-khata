@@ -58,7 +58,7 @@ PROFIT AND ANALYSIS
 BACKUP AND RESTORE
 • Export a backup file with everything — items, photos, bills, stock records, expenses and settings.
 • Import it on the same phone or a new phone. Keep the file safe.
-• Optional Google Drive backup: sign in with Google and keep the backup in your own Google Drive. Restore it on a new phone with the same Google account.
+• Optional Google Drive backup: sign in with Google and keep the backup in your own Google Drive. It backs up after every change and once a day. Restore it on a new phone or after uninstalling the app, with the same Google account.
 • The app works offline forever; backup is used only when you change phones or want extra safety.
 
 SIMPLE FOR EVERYONE

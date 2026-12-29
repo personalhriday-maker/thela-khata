@@ -13,7 +13,7 @@ Built with Capacitor (Android WebView) + plain HTML/JS and SQLite on the phone. 
 - **Udhaar**: unpaid customer list with "Got cash" / "Got UPI".
 - **Expense**: daily expenses and fixed expenses that repeat every day or every month (counted automatically, split by day for partial months).
 - **Donation**: maker name, Instagram, support email, UPI ID and offline UPI QR for donations.
-- **Backup**: export / import one JSON file with all tables including photos. Optional **Google Drive backup**: sign in with Google, upload the backup to the app's hidden folder in the user's own Drive, and restore it on a new phone with the same account (see `docs/GOOGLE_DRIVE.md`).
+- **Backup**: export / import one JSON file with all tables including photos. Optional **Google Drive backup**: sign in with Google, save `StallSathi-backup.json` in My Drive, upload again after each change and once a day, and restore it on a new phone (or after uninstall) with the same account (see `docs/GOOGLE_DRIVE.md`).
 - **Account & app lock**: optional 4-digit PIN (asked when the app opens and after 1 minute in the background; saved as a salted hash in the local database), local Google account name/email shown on the home screen, and developer credit.
 - **Offline**: fonts and QR library bundled locally; Android back button closes a form, then returns to Sell, then minimises the app.
 

@@ -197,7 +197,7 @@ document.addEventListener('click',e=>{
  playDrop();
 },true);
 /* ---------- developer credit ---------- */
-const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',upi:'hridayranjan2@okhdfcbank',version:'1.3.0'};
+const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',upi:'hridayranjan2@okhdfcbank',version:'1.4.0'};
 /* ---------- app lock (4-digit PIN) + local Google account (works offline) ---------- */
 let auth={pin:null,user:null,skip:false},gate=null,gatePin='',gateFirst='',gateErr='',gateBusy=false,gateOrigin='setup',gateNext='',bgAt=0,guard={pinN:0,pinT:0,mailN:0,mailT:0},guardTimer=null;
 const waitLeft=t=>Math.max(0,Math.ceil((t-Date.now())/1000));
@@ -497,6 +497,7 @@ function importBackup(input){
 const DRIVE_FILE='StallSathi-backup.json';
 const GD=()=>{const c=window.Capacitor;return c&&c.Plugins&&c.Plugins.GoogleDrive};
 const driveWhen=t=>t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'not yet';
+const driveDay=t=>{const d=new Date(t||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 async function loadDrive(){try{const d=await Store.getMeta('drive_backup');if(d){const o=JSON.parse(d);drive={on:!!o.on,email:String(o.email||''),name:String(o.name||''),last:Number(o.last)||0}}}catch(e){}}
 async function saveDrive(){try{await Store.setMeta('drive_backup',JSON.stringify(drive))}catch(e){}}
 function driveErr(e){
@@ -506,9 +507,10 @@ function driveErr(e){
  if(/HTTP 401|HTTP 403|access|permission|denied/i.test(m))return 'Google Drive access was not given. Try again and allow Drive access.';
  return 'Google Drive backup failed: '+m;
 }
-async function driveToken(){
+async function driveToken(silent){
  const p=GD();if(!p)throw new Error('Google Drive backup works only in the Android app.');
- const r=await p.authorize();
+ const r=await p.authorize(silent?{silent:true}:undefined);
+ if(r&&r.needsSignIn)throw new Error('signin-needed');
  if(!r||!r.accessToken)throw new Error('cancelled');
  driveTok=r.accessToken;
  return driveTok;
@@ -518,7 +520,7 @@ async function driveProfile(token){
  return {email:'',name:''};
 }
 async function driveList(token){
- const url='https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+encodeURIComponent("name='"+DRIVE_FILE+"' and trashed=false")+'&fields='+encodeURIComponent('files(id,name,modifiedTime,size)')+'&orderBy='+encodeURIComponent('modifiedTime desc');
+ const url='https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("name='"+DRIVE_FILE+"' and trashed=false")+'&fields='+encodeURIComponent('files(id,name,modifiedTime,size)')+'&orderBy='+encodeURIComponent('modifiedTime desc');
  const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
  if(!r.ok)throw new Error('Drive list failed (HTTP '+r.status+').');
  const j=await r.json();return (j&&j.files)||[];
@@ -527,7 +529,7 @@ async function driveUpload(token){
  const data=await Store.exportData(),json=JSON.stringify(data);
  const list=await driveList(token);
  const boundary='stallsathi'+Date.now().toString(36);
- const meta=list.length?{name:DRIVE_FILE,mimeType:'application/json'}:{name:DRIVE_FILE,parents:['appDataFolder'],mimeType:'application/json'};
+ const meta={name:DRIVE_FILE,mimeType:'application/json'};
  const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+json+'\r\n--'+boundary+'--';
  const url=list.length
   ?'https://www.googleapis.com/upload/drive/v3/files/'+encodeURIComponent(list[0].id)+'?uploadType=multipart&fields=id,name,modifiedTime,size'
@@ -536,9 +538,9 @@ async function driveUpload(token){
  if(!r.ok){let m='';try{m=(await r.json()).error.message||''}catch(e){}throw new Error('Drive upload failed (HTTP '+r.status+')'+(m?': '+m:''));}
  return r.json();
 }
-async function driveRun(fn){
- let token=await driveToken();
- try{return await fn(token)}catch(e){if(/HTTP 401/.test(String(e&&e.message||e))){token=await driveToken();return await fn(token)}throw e}
+async function driveRun(fn,silent){
+ let token=await driveToken(silent);
+ try{return await fn(token)}catch(e){if(/HTTP 401/.test(String(e&&e.message||e))){token=await driveToken(silent);return await fn(token)}throw e}
 }
 async function driveTurnOn(){
  if(driveBusy||!GD())return;
@@ -549,7 +551,7 @@ async function driveTurnOn(){
   await driveUpload(token);
   drive={on:true,email:prof.email||(auth.user&&auth.user.email)||'',name:prof.name||(auth.user&&auth.user.name)||'',last:Date.now()};
   await saveDrive();
-  driveMsg='Google Drive backup is on. Your backup is uploaded.';
+  driveMsg='Google Drive backup is on. It saves your data after every change and once a day.';
   toast('Backup uploaded to Google Drive');
  }catch(e){driveMsg=driveErr(e);if(!/cancelled/i.test(String(e&&e.message||e)))console.warn('Drive backup:',e)}
  driveBusy=false;draw();
@@ -563,12 +565,16 @@ async function driveBackupNow(opts){
  const prevMsg=driveMsg;
  if(!auto){driveBusy=true;driveMsg='Uploading backup to Google Drive…';draw()}
  try{
-  await driveRun(driveUpload);
+  await driveRun(driveUpload,auto);
   drive.last=Date.now();await saveDrive();
   if(auto){driveMsg='';if(tab==='Settings')draw();}
   else{driveMsg='Backup uploaded: '+driveWhen(drive.last)+'.';toast('Backup uploaded to Google Drive');driveBusy=false;draw()}
  }catch(e){
-  if(auto){driveMsg='Backup is on, but the last upload failed. Tap Back up now to try again.';if(tab==='Settings')draw()}
+  const need=/signin-needed/.test(String(e&&e.message||e));
+  if(auto){
+   driveMsg=need?'Backup is on. Tap Back up now to sign in again and upload today\'s backup.':'Backup is on, but the last upload failed. Tap Back up now to try again.';
+   if(tab==='Settings')draw();
+  }
   else{driveMsg=driveErr(e);console.warn('Drive backup:',e);driveBusy=false;draw()}
  }
 }
@@ -619,6 +625,14 @@ function scheduleDriveBackup(){
 }
 window.__dataChanged=function(){if(drive.on)scheduleDriveBackup()};
 window.addEventListener('online',()=>{if(drive.on)scheduleDriveBackup()});
+/* One automatic backup each day, and again when the app comes back to the front. */
+function driveDailyCheck(){
+ if(!drive.on||!GD()||driveBusy||driveRestoreBusy)return;
+ if(drive.last&&driveDay(drive.last)===driveDay())return;
+ driveBackupNow({auto:true});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)driveDailyCheck()});
+setInterval(driveDailyCheck,30*60*1000);
 
 /* ---------- simple daily stock ---------- */
 /* ---------- daily stock panel ---------- */
@@ -841,7 +855,7 @@ Items(){const st=S();
  ${open?`<div class="backdrop" onclick="if(event.target===this)closeEdit()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Item"><div class="sheet-head"><b>${open=='new'?'+ Add item':'✏️ Edit item'}</b><button class="sheet-close" aria-label="Close" onclick="closeEdit()">×</button></div>${open=='new'?form({id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock}):form(st.items.find(x=>x.id===open)||{id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock})}</div></div>`:''}`},
 Settings(){return `<div class="box"><b>🏪 Shop</b><input id="sn" aria-label="Shop name" value="${esc(service().shop)}" placeholder="Shop name"><input id="su" aria-label="UPI ID" value="${esc(service().upi)}" placeholder="UPI ID (name@bank)"><button class="go" onclick="settings()">Save</button></div>
  <div class="box"><b>💾 Backup</b><p class="small">One file with all items, photos, bills, stock records, receipts, expenses and settings.</p><button class="go" style="width:100%" onclick="exportBackup()">⬇️ Export backup</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)"><button style="width:100%;margin-top:8px" onclick="$('importFile').click()">⬆️ Import backup</button><p class="small" id="backupMsg">${esc(backupMsg)}</p></div>
- <div class="box"><b>☁️ Google Drive backup</b><p class="small">Keep a copy in your own Google Drive and restore it on a new phone with the same Google account. Billing and other features work offline. Your data is uploaded only when you turn on this backup.</p>${!GD()?`<p class="small">Google Drive backup works only in the Android app. In this browser preview, use <b>Export backup</b> and <b>Import backup</b> above.</p>`:drive.on?`<p class="small">Backup is <b class="green">ON</b>${drive.email?' for '+esc(drive.email):''}. Last backup: <b>${esc(driveWhen(drive.last))}</b>.</p><button class="go" style="width:100%" ${driveBusy?'disabled':''} onclick="driveBackupNow()">${driveBusy?'Working…':'⬆️ Back up now'}</button><button style="width:100%;margin-top:8px" ${driveBusy?'disabled':''} onclick="driveRestore()">⬇️ Restore from Google Drive</button><button class="linkbtn" style="width:100%" ${driveBusy?'disabled':''} onclick="driveTurnOff()">Turn off Google Drive backup</button>`:`<button class="go" style="width:100%" ${driveBusy?'disabled':''} onclick="driveTurnOn()">${driveBusy?'Working…':'Sign in with Google & turn on backup'}</button><button style="width:100%;margin-top:8px" ${driveBusy?'disabled':''} onclick="driveRestore()">⬇️ Restore from Google Drive</button>`}${driveMsg?`<p class="small">${esc(driveMsg)}</p>`:''}</div>
+ <div class="box"><b>☁️ Google Drive backup</b><p class="small">Keep a copy in your own Google Drive. The file <b>StallSathi-backup.json</b> is saved in My Drive and stays there after you uninstall the app. Restore it on a new phone with the same Google account. Billing and other features work offline. Your data is uploaded only when you turn on this backup.</p>${!GD()?`<p class="small">Google Drive backup works only in the Android app. In this browser preview, use <b>Export backup</b> and <b>Import backup</b> above.</p>`:drive.on?`<p class="small">Backup is <b class="green">ON</b>${drive.email?' for '+esc(drive.email):''}. It backs up after each change and once a day. Last backup: <b>${esc(driveWhen(drive.last))}</b>.</p><button class="go" style="width:100%" ${driveBusy?'disabled':''} onclick="driveBackupNow()">${driveBusy?'Working…':'⬆️ Back up now'}</button><button style="width:100%;margin-top:8px" ${driveBusy?'disabled':''} onclick="driveRestore()">⬇️ Restore from Google Drive</button><button class="linkbtn" style="width:100%" ${driveBusy?'disabled':''} onclick="driveTurnOff()">Turn off Google Drive backup</button>`:`<p class="small">Backup is off. A backup already in your Google Drive stays there.</p><button class="go" style="width:100%" ${driveBusy?'disabled':''} onclick="driveTurnOn()">${driveBusy?'Working…':'Sign in with Google & turn on backup'}</button><button style="width:100%;margin-top:8px" ${driveBusy?'disabled':''} onclick="driveRestore()">⬇️ Restore from Google Drive</button>`}${driveMsg?`<p class="small">${esc(driveMsg)}</p>`:''}</div>
  <div class="box"><b>🔐 App lock &amp; account</b><p class="small">${auth.pin?'4-digit PIN lock is ON.':'4-digit PIN lock is OFF.'} ${auth.user?esc(auth.user.name||auth.user.email)+' is signed in.':'No Google account added.'}</p><button style="width:100%" onclick="acctOpen=true;draw()">Open account &amp; app lock</button></div>
  <div class="box"><b>💧 Click sound</b><p class="small">Play a soft water-drop sound when you tap buttons.</p><div class="seg"><button type="button" class="${clickSound?'on':''}" onclick="setClickSound(true)">🔊 On</button><button type="button" class="${clickSound?'':'on'}" onclick="setClickSound(false)">🔇 Off</button></div></div>
  <div class="box"><b>🔄 App update</b><p class="small">Installed: v${esc(appInfo.version)}${appInfo.build?' (build '+esc(appInfo.build)+')':''}${appInfo.activeBuild?' · live update':''}</p><button style="width:100%" ${updChecking||updInstalling?'disabled':''} onclick="checkUpdate(true)">${updChecking?'Checking…':'Check for updates'}</button>${updStatus?`<p class="small">${esc(updStatus)}</p>`:''}${updInfo?(updInfo.isWebZip?`<button class="go" style="width:100%;margin-top:8px" ${updInstalling?'disabled':''} onclick="installWebUpdate()">${updInstalling?'Installing update…':'⚡ Install update v'+esc(updInfo.ver)}</button>`:`<a class="go" style="display:block;text-align:center;text-decoration:none;margin-top:8px;border-radius:14px" href="${esc(updInfo.url)}" target="_blank" rel="noopener">⬇️ Download v${esc(updInfo.ver)} APK</a>`):''}</div>`}
@@ -957,6 +971,7 @@ if(NA&&NA.addListener)NA.addListener('appStateChange',s=>{
  if(!s.isActive){bgAt=Date.now();return}
  if(bgAt&&auth.pin&&!gate&&Date.now()-bgAt>60000)openGate('lock','lock');
  bgAt=0;
+ driveDailyCheck();
 });
 /* Type the PIN on a computer keyboard too. */
 document.addEventListener('keydown',e=>{
@@ -966,5 +981,5 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape')gateBack();
 });
 $('view').textContent='Opening…';
-Store.init().then(async()=>{await loadAuth();await loadDrive();try{const cs=await Store.getMeta('click_sound');if(cs==='0')clickSound=false}catch(e){}await loadAppInfo();if(auth.pin)gate='lock';else if(!auth.user&&!auth.skip)gate='welcome';draw();renderGate();checkUpdate(false)}).catch(e=>{console.error(e);$('view').innerHTML='<div class="box"><b>Could not open the database.</b><br><small>'+esc(e&&e.message||e)+'</small></div>'});
+Store.init().then(async()=>{await loadAuth();await loadDrive();try{const cs=await Store.getMeta('click_sound');if(cs==='0')clickSound=false}catch(e){}await loadAppInfo();if(auth.pin)gate='lock';else if(!auth.user&&!auth.skip)gate='welcome';draw();renderGate();checkUpdate(false);setTimeout(driveDailyCheck,4000)}).catch(e=>{console.error(e);$('view').innerHTML='<div class="box"><b>Could not open the database.</b><br><small>'+esc(e&&e.message||e)+'</small></div>'});
 </script></body></html>

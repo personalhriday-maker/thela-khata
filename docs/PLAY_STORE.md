@@ -9,7 +9,7 @@ GitHub Actions are free for a project like this.
 
 **Where user data lives:** on the user's phone by default. The app has no StallSathi account, no StallSathi
 server, no ads and no analytics. It uses the INTERNET permission only to check GitHub for app updates and, if
-the user turns it on, to upload a backup file to the user's own Google Drive (`drive.appdata` scope). Nothing is
+the user turns it on, to upload a backup file (`StallSathi-backup.json`) to the user's own Google Drive (`drive.file` scope). Nothing is
 uploaded while Google Drive backup is off. Users can also export/import a backup file by hand. See
 `docs/GOOGLE_DRIVE.md` for the one-time Google Cloud setup.
 
@@ -123,12 +123,13 @@ For reference, the four values you will add as GitHub secrets are:
      bill screen only contains the shop's own UPI ID; the app does not process or verify the payment.)
 4. **Data safety answers** (left menu → Policy → App content → Data safety):
    - No data goes to the developer. The app has no StallSathi server and no analytics.
-   - The optional Google Drive backup (v1.3.0 and later) uploads the user's backup file to the user's own
-     Google Drive only after the user turns it on, over HTTPS. Update these answers in Play Console before
-     releasing v1.3.0, so they match the new privacy policy (`docs/privacy.html`).
-   - Users can delete their data in the app, by clearing app storage/uninstalling, or by deleting the app's
-     hidden backup data in Google Drive (drive.google.com → Settings → Manage apps → Delete hidden app data).
-     They can remove the app's Google access at https://myaccount.google.com/permissions.
+   - The optional Google Drive backup (v1.4.0 and later) saves a backup file `StallSathi-backup.json` in the
+     user's own Google Drive only after the user turns it on, over HTTPS, and uploads again after changes and
+     once a day. Update these answers in Play Console before releasing v1.4.0, so they match the new privacy
+     policy (`docs/privacy.html`).
+   - Users can delete their data in the app, by clearing app storage/uninstalling, or by deleting
+     `StallSathi-backup.json` from My Drive in Google Drive. They can remove the app's Google access at
+     https://myaccount.google.com/permissions.
    - No ads, no analytics, no third-party tracking.
 5. **Store listing** (left menu → Grow → Store presence → Main store listing): copy the text from
    `docs/STORE_LISTING.md`. Upload:
