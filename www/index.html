@@ -14,6 +14,14 @@ nav button{border:0;font-size:12px;padding:10px 0}nav button span{display:block;
 input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-color:var(--blue);color:#fff;font-size:20px;padding:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.grid button{min-height:96px;border:0;border-radius:20px;background:#fff;box-shadow:0 3px 12px #5b21b61f;font-size:18px}.grid button:active{transform:scale(.96)}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+.sellsearch{display:flex;align-items:center;gap:6px;background:#fff;border-radius:16px;padding:4px 6px 4px 12px;margin:0 0 8px;box-shadow:0 3px 12px #5b21b61f}
+.sellsearch>span{font-size:16px;flex:none}
+.sellsearch input{border:0;background:transparent;margin:0;padding:9px 2px;flex:1;min-width:0;font-size:16px;outline:0;box-shadow:none}
+.sellsearch input::-webkit-search-cancel-button,.sellsearch input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.sellsearch:focus-within{box-shadow:0 0 0 3px #5b21b655,0 3px 12px #5b21b61f}
+.sellsearch button{border:0;background:#f1efff;color:#4a3670;border-radius:11px;padding:7px 11px;flex:none;line-height:1}
+.grid.sellgrid{max-height:min(40vh,360px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 6px 8px 4px;align-content:start;scrollbar-width:thin}
+.cartlist{max-height:min(24vh,210px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .box{background:#fff;border-radius:20px;padding:14px;margin-top:10px}.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef0f7}.row>span{flex:1;min-width:0}
 .big{font-size:36px;font-weight:800}.red{color:var(--red)}.green{color:#087f5b}
 .tile{color:#fff;border-radius:20px;padding:12px 16px;margin:8px 0}.tile b{display:block;font-size:36px}
@@ -43,8 +51,8 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .big,.tile b,.totalbar{animation:pop .3s ease;transform-origin:left center}
 .hl{background:#f3e8ff;border:2px solid #d8b4fe;border-radius:18px;padding:10px 14px;margin:10px 0}
 .empty{text-align:center;color:#5b607a;padding:18px 8px}
-.totalbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(135deg,#5b21b6,#9333ea);color:#fff;border-radius:18px;padding:12px 16px;margin:10px 0;box-shadow:0 6px 18px #5b21b640}
-.totalbar span{font-size:15px;font-weight:700;opacity:.9}.totalbar b{font-size:30px;font-weight:800}
+.totalbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#5b21b6,#9333ea);color:#fff;border-radius:18px;padding:14px 18px;margin:10px 0;box-shadow:0 6px 18px #5b21b640}
+.totalbar span{font-size:20px;font-weight:700;line-height:1.15;letter-spacing:.1px;white-space:nowrap}.totalbar b{font-size:32px;font-weight:800;line-height:1.05;white-space:nowrap}
 .backdrop{position:fixed;inset:0;background:#171a2b99;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0;animation:fadeIn .2s ease}
 .sheet{background:#fff;width:100%;max-width:620px;max-height:92vh;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:24px 24px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));animation:sheetUp .3s cubic-bezier(.2,.9,.25,1);box-shadow:0 -10px 40px #171a2b40;overscroll-behavior:contain}
 .sheet-head{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 8px;z-index:2;border-bottom:1px solid #eef0f7;margin-bottom:6px}
@@ -160,7 +168,7 @@ const plu=(u,q)=>{u=String(u||'');if(!u)return '';if(Math.abs((Number(q)||0)-1)<
 const oneU=u=>{u=String(u||'');if(/^pcs$/i.test(u))return 'pc';if(/^nos$/i.test(u))return 'no';if(/ss$/i.test(u))return u;if(/(s|x|z|ch|sh)$/i.test(u)&&u.length>2)return u.replace(/(es|s)$/i,'');return u};
 const stockSellTxt=i=>i.unit?`${stockSell(i)} ${plu(i.unit,stockSell(i))}`:'';
 const service=()=>Store.setting();
-let open=null,pick=day(),tab='Sell',cart={},pay='Cash',last=null,ed=null,expOpen=false,dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='',driveLastSig='';
+let open=null,pick=day(),tab='Sell',cart={},pay='Cash',last=null,sellQ='',sellScroll=0,cartScroll=0,ed=null,expOpen=false,dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='',driveLastSig='';
 const set=()=>service();
 const sum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)),0);
 const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]*i.price):0),0);
@@ -349,12 +357,15 @@ function acctSheet(){
  ${auth.pin?`<button style="width:100%;margin-top:8px" onclick="startLockNow()">🔒 Lock now</button><button class="linkbtn" style="width:100%" onclick="openGate('pinoff','app')">Turn off app lock</button>`:''}</div>
  <p class="small" style="text-align:center;margin-top:10px">Everything works offline. Your data stays on this phone.</p></div></div>`;
 }
-function go(t){tab=t;last=null;draw();scrollTo(0,0)}
+function go(t){tab=t;last=null;if(t==='Sell'){sellQ='';sellScroll=0;cartScroll=0}draw();scrollTo(0,0)}
 /* ---------- donation page ---------- */
 const donUpi=()=>String(DEV.upi||'').trim();
 function copyUpi(){const v=donUpi();if(!v)return;const done=()=>toast('UPI ID copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done).catch(()=>alert('Copy failed. Long-press the UPI ID to copy.'));else alert('Long-press the UPI ID to copy.')}
 
 function add(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];draw()}
+function sellItemBtn(i){const base=esc(iBase(i)),stk=i.track_stock===0?'Not tracked':i.stock_qty>0?`${qtyStr(i.stock_qty)} ${base} left${i.unit?` (= ${stockSellTxt(i)})`:''}`:'Out of stock';return `<button onclick="add('${i.id}',1)">${i.img?`<img src="${esc(i.img)}" alt="">`:''}${esc(i.name)}<br>₹${moneyStr(i.price)}${i.unit?` <small style="font-size:11px">/ ${esc(i.unit)}</small>`:''}${cart[i.id]?` <span class="tag today">× ${qtyStr(cart[i.id])}</span>`:''}<span class="left ${i.stock_qty<=0&&i.track_stock===1?'out':''}">${stk}</span></button>`}
+function sellGridHtml(q){const all=S().items.filter(i=>i.price>0),k=String(q||'').trim().toLowerCase(),list=k?all.filter(i=>String(i.name||'').toLowerCase().includes(k)):all;return list.map(sellItemBtn).join('')||`<p class="small" style="grid-column:1/-1;text-align:center;margin:18px 0">No item matches “${esc(q)}”</p>`}
+function sellSearch(v){sellQ=v;sellScroll=0;const g=$('sellGrid');if(g){g.innerHTML=sellGridHtml(v);g.scrollTop=0}const c=$('sellClear');if(c)c.style.display=v?'':'none'}
 function change(){const g=parseMoney($('got').value),d=g-totalPaise(),el=$('chg');el.textContent=(isNaN(g)||!g)?'':d<0?'₹'+moneyStr(-d)+' still to take':'Return ₹'+moneyStr(d);el.style.color=(isNaN(g)||!g)?'':d<0?'#d92d4b':'#087f5b';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 async function bill(){
  if(!totalPaise())return alert('Tap an item first.');
@@ -768,8 +779,11 @@ Sell(){const st=S();
   return `<div class="bcard ${pCls}"><div class="btop"><span class="btime">🕒 ${tm} <small style="font-weight:500;color:#8189a8">#${esc(String(x.id).slice(-4))}</small></span><span class="bamt">${inr(x.total)}</span></div>${chips?`<div class="bitems">${chips}</div>`:''}${pCls==='Udhaar'&&x.who?`<div class="bwho">👤 ${esc(x.who)}</div>`:''}<div class="bbot"><span class="tag ${pCls}">${pIcon} ${pCls}</span><button class="bcancel" aria-label="Cancel bill" onclick="del('${x.id}',this,'Sales')">Cancel</button></div></div>`;
  }).join('');
  const log=`<div class="box"><b>Items sold today</b>${Object.entries(sold).sort((a,b)=>b[1]-a[1]).map(a=>row(esc(a[0]),qtyStr(a[1]))).join('')||'<p class="small">Nothing sold yet.</p>'}</div><div class="box"><div class="bhead"><b>🧾 Today’s bills, newest first</b><span class="bcount">${s.length} ${s.length===1?'bill':'bills'} · ${inr(sum(s,x=>x.total))}</span></div>${billsHtml||'<p class="empty">Saved bills will appear here.</p>'}</div>`;
- return `<div class="tile today"><span>Sold today (${s.length} bills)</span><b>${inr(sum(s,x=>x.total))}</b></div><div class="grid">${st.items.filter(i=>i.price>0).map(i=>{const base=esc(iBase(i)),stk=i.track_stock===0?'Not tracked':i.stock_qty>0?`${qtyStr(i.stock_qty)} ${base} left${i.unit?` (= ${stockSellTxt(i)})`:''}`:'Out of stock';return `<button onclick="add('${i.id}',1)">${i.img?`<img src="${esc(i.img)}" alt="">`:''}${esc(i.name)}<br>₹${moneyStr(i.price)}${i.unit?` <small style="font-size:11px">/ ${esc(i.unit)}</small>`:''}${cart[i.id]?` <span class="tag today">× ${qtyStr(cart[i.id])}</span>`:''}<span class="left ${i.stock_qty<=0&&i.track_stock===1?'out':''}">${stk}</span></button>`}).join('')}</div>
- <div class="box">${st.items.filter(i=>cart[i.id]).map(i=>`<div class="row"><span>${esc(i.name)} × ${qtyStr(cart[i.id])}${i.unit?' '+esc(i.unit):''}</span><span><button aria-label="Remove one" onclick="add('${i.id}',-1)">−</button> <b>${inr(Math.round(cart[i.id]*i.price))}</b></span></div>`).join('')}
+ const allItems=st.items.filter(i=>i.price>0);
+ return `<div class="tile today"><span>Sold today (${s.length} bills)</span><b>${inr(sum(s,x=>x.total))}</b></div>
+ ${allItems.length>8?`<div class="sellsearch"><span aria-hidden="true">🔍</span><input id="sellQ" type="search" placeholder="Search ${allItems.length} items" value="${esc(sellQ)}" autocomplete="off" aria-label="Search items" oninput="sellSearch(this.value)"><button id="sellClear" type="button" aria-label="Clear search" style="${sellQ?'':'display:none'}" onclick="sellSearch('');const q=$('sellQ');if(q){q.value='';q.focus()}">×</button></div>`:''}
+ <div class="grid sellgrid" id="sellGrid" onscroll="sellScroll=this.scrollTop">${sellGridHtml(sellQ)}</div>
+ <div class="box"><div class="cartlist" id="cartList" onscroll="cartScroll=this.scrollTop">${st.items.filter(i=>cart[i.id]).map(i=>`<div class="row"><span>${esc(i.name)} × ${qtyStr(cart[i.id])}${i.unit?' '+esc(i.unit):''}</span><span><button aria-label="Remove one" onclick="add('${i.id}',-1)">−</button> <b>${inr(Math.round(cart[i.id]*i.price))}</b></span></div>`).join('')}</div>
  <div class="totalbar pop"><span>Bill amount</span><b>${inr(t)}</b></div><div class="pay">${['Cash','UPI','Udhaar'].map(p=>`<button class="${p} ${p==pay?'on':''}" aria-pressed="${p==pay}" onclick="pay='${p}';draw()">${{Cash:'💵',UPI:'📱',Udhaar:'📒'}[p]} ${p}${p==pay?' ✓':''}</button>`).join('')}</div>
  ${pay=='Cash'?'<input id="got" type="number" inputmode="decimal" placeholder="Cash given" oninput="change()"><div class="big" id="chg"></div>':pay=='UPI'?(service().upi?'<div id="qr"></div><p>Check money received</p>':'<p>Add UPI ID in ⚙️</p>'):'<input id="who" placeholder="Customer name">'}
  <button class="go" style="width:100%" onclick="bill()">Save bill</button></div>${log}`},
@@ -954,6 +968,8 @@ function draw(){
  $('sheetHost').innerHTML=acctOpen?acctSheet():'';
  renderUpdBar();
  $('view').innerHTML=views[tab]();
+ if($('sellGrid'))$('sellGrid').scrollTop=sellScroll;
+ if($('cartList'))$('cartList').scrollTop=cartScroll;
  if($('qr')){const t=totalPaise();t?new QRCode($('qr'),{text:'upi://pay?pa='+encodeURIComponent(service().upi)+'&pn='+encodeURIComponent(service().shop)+'&am='+String(Number((t/100).toFixed(2)))+'&cu=INR',width:180,height:180}):$('qr').remove()}
  if($('donQr')&&donUpi())new QRCode($('donQr'),{text:'upi://pay?pa='+encodeURIComponent(donUpi())+'&pn='+encodeURIComponent(DEV.name)+'&cu=INR',width:190,height:190})
 }
