@@ -122,15 +122,26 @@ For reference, the four values you will add as GitHub secrets are:
      the option that says the app does not provide any financial features/services. (The UPI QR shown on the
      bill screen only contains the shop's own UPI ID; the app does not process or verify the payment.)
 4. **Data safety answers** (left menu → Policy → App content → Data safety):
-   - No data goes to the developer. The app has no StallSathi server and no analytics.
-   - The optional Google Drive backup (v1.4.0 and later) saves a backup file `StallSathi-backup.json` in the
-     user's own Google Drive only after the user turns it on, over HTTPS, and uploads again after changes and
-     once a day. Update these answers in Play Console before releasing v1.4.0, so they match the new privacy
-     policy (`docs/privacy.html`).
-   - Users can delete their data in the app, by clearing app storage/uninstalling, or by deleting
-     `StallSathi-backup.json` from My Drive in Google Drive. They can remove the app's Google access at
-     https://myaccount.google.com/permissions.
-   - No ads, no analytics, no third-party tracking.
+   - No data goes to the developer. The app has no StallSathi server, no ads, no analytics, and no third-party tracking.
+   - The optional Google Drive backup (v1.4.0 and later, updated in v1.4.1) saves `StallSathi-backup.json` in the user's own Google Drive (`drive.file` scope) only after the user turns it on. It uploads over HTTPS after a data change (only if data changed since the last backup), once a day when the app is opened, or when the user taps **Back up now**. Turning off backup clears the cached Google sign-in token on the phone.
+   - Fill these answers in Play Console so they match the privacy policy (`docs/privacy.html`):
+     - **Does your app collect or share any of the required user data types?** **Yes** (because optional Google Drive backup sends data off the phone to Google Drive).
+     - **Is all of the user data collected by your app encrypted in transit?** **Yes** (all Google Drive and OAuth requests use HTTPS).
+     - **Do you provide a way for users to request that their data is deleted?** **No developer account/server exists.** Users delete local data inside the app or by clearing app storage/uninstalling, delete `StallSathi-backup.json` from My Drive in Google Drive, and revoke Google access at `https://myaccount.google.com/permissions`.
+     - **Data types to select (all Optional, Collected = Yes, Shared = No, Purpose = App functionality):**
+       - **Personal info → Name** (Google account name shown in Settings; also customer names if typed for udhaar inside the backup)
+       - **Personal info → Email address** (Google account email for Drive backup)
+       - **Photos and videos → Photos** (item photos included in the Drive backup file)
+       - **Financial info → User payment info** or **Other financial info** (only if you want to be extra transparent about shop bills, expenses, and optional UPI ID in the backup — note the app does not process payments)
+       - **App activity / Other app-generated content** (if Play shows a category for user-created records/files: the JSON backup file contains items, bills, stock, expenses, and settings)
+     - For **each** selected data type:
+       - **Collected or shared?** Select **Collected** only (do **not** tick **Shared**).
+       - **Is this data processed ephemerally?** Select **No** (the backup stays in the user's Google Drive until the user deletes it).
+       - **Is this data required for your app, or can users choose whether it's collected?** Select **Users can choose whether this data is collected** (Google Drive backup is optional and off by default).
+       - **Why is this user data collected?** Tick **App functionality** only.
+     - Leave **Location**, **Health & fitness**, **Messages**, **Audio**, **Contacts**, **Calendar**, **Web browsing**, **Device or other IDs**, **App performance / Crash logs** **unticked**.
+     - **Important note on the Data safety policy:** Play Console asks whether data is sent off the user's device. Because the app uploads to the user's own Google Drive (`drive.file`), the developer never sees it. Declaring the optional types above keeps the Data safety form consistent with `docs/privacy.html`.
+   - Update these answers in Play Console before releasing v1.4.1 (and make sure the live page at `https://personalhriday-maker.github.io/thela-khata/privacy.html` has the updated `docs/privacy.html` after you push).
 5. **Store listing** (left menu → Grow → Store presence → Main store listing): copy the text from
    `docs/STORE_LISTING.md`. Upload:
    - App icon: **512 × 512 px** PNG (high-res icon, no transparency needed).
