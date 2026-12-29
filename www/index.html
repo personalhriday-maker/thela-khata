@@ -8,14 +8,15 @@
 body{margin:0;background:#f4f5fb;color:var(--ink);font:17px Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}body.locked{overflow:hidden}
 header{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto;padding:12px}h1{margin:0;font-size:26px}#mode{font-size:13px;background:#ede9fe;color:#4c1d95;border-radius:99px;padding:3px 10px}
 main{max-width:760px;margin:auto;padding:0 10px 24px;display:flex;gap:10px;align-items:flex-start}#view{flex:1;min-width:0}
-nav{display:flex;flex-direction:column;gap:4px;width:78px;flex:none;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);background:#fff;border-radius:22px;padding:6px}
+nav{display:flex;flex-direction:column;gap:4px;width:78px;flex:none;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);background:#fff;border:1px solid #e9e4fb;border-radius:22px;padding:6px;box-shadow:0 4px 18px #5b21b614}
 button,input{font:inherit;color:var(--ink);background:#fff;border:2px solid #e3e5f0;border-radius:14px;padding:9px}button{cursor:pointer;font-weight:600;touch-action:manipulation}
 nav button{border:0;font-size:12px;padding:10px 0}nav button span{display:block;font-size:26px}nav button.on{background:var(--blue);color:#fff}
-input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-color:var(--blue);color:#fff;font-size:20px;padding:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.grid button{min-height:96px;border:0;border-radius:20px;background:#fff;box-shadow:0 3px 12px #5b21b61f;font-size:18px}.grid button:active{transform:scale(.96)}
+input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-color:var(--blue);color:#fff;font-size:20px;padding:13px;box-shadow:0 4px 12px #5b21b63d}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.grid button{min-height:96px;border:1px solid #ebe6fb;border-radius:20px;background:#fff;box-shadow:0 3px 12px #5b21b61c;font-size:18px}.grid button:active{transform:scale(.96)}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
 .grid .tile-ic{width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:40px;line-height:1;background:#f3efff;border-radius:14px;margin-bottom:2px}
-.sellsearch{display:flex;align-items:center;gap:6px;background:#fff;border-radius:16px;padding:4px 6px 4px 12px;margin:0 0 8px;box-shadow:0 3px 12px #5b21b61f}
+.menu-label{display:block;text-align:center;font-size:15px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#4f46e5,#9333ea 55%,#db2777);border-bottom:2px solid #fbbf24;border-radius:999px;padding:7px 14px;margin:4px 0 8px;box-shadow:0 4px 12px #9333ea40}
+.sellsearch{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e7e2f6;border-radius:16px;padding:4px 6px 4px 12px;margin:0 0 8px;box-shadow:0 3px 12px #5b21b61a}
 .sellsearch>span{font-size:16px;flex:none}
 .sellsearch input{border:0;background:transparent;margin:0;padding:9px 2px;flex:1;min-width:0;font-size:16px;outline:0;box-shadow:none}
 .sellsearch input::-webkit-search-cancel-button,.sellsearch input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
@@ -31,18 +32,18 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .row>span.crow-r{display:flex;align-items:center;gap:5px;flex:none}
 .crow-r button{min-width:34px;height:36px;padding:0 8px;font-size:20px;line-height:1;border-radius:11px;display:inline-flex;align-items:center;justify-content:center}
 .crow-r b{min-width:48px;text-align:right;white-space:nowrap}
-.box{background:#fff;border-radius:20px;padding:14px;margin-top:10px}.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef0f7}.row>span{flex:1;min-width:0}
+.box{background:#fff;border:1px solid #e7e2f6;border-radius:20px;padding:14px;margin-top:10px;box-shadow:0 3px 14px #5b21b60f}.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #efecf9}.row>span{flex:1;min-width:0}
 .big{font-size:36px;font-weight:800}.red{color:var(--red)}.green{color:#087f5b}
-.tile{color:#fff;border-radius:20px;padding:12px 16px;margin:8px 0}.tile b{display:block;font-size:36px}
+.tile{color:#fff;border:1px solid #ffffff40;border-radius:20px;padding:12px 16px;margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px #5b21b624}.tile span{font-size:16px;font-weight:700;line-height:1.2}.tile b{display:block;font-size:34px;line-height:1.1;white-space:nowrap}
 .Cash{--c:#087f5b}.UPI{--c:#4c1d95}.Udhaar{--c:#c9243f}.today{--c:#5b21b6}.tile,.tag,.pay button{background:var(--c)}
 .tag{display:inline-block;color:#fff;border-radius:99px;padding:0 9px;font-size:14px}
-.pay{display:flex;gap:6px;margin:8px 0}.pay button{flex:1;color:#fff;border:3px solid transparent;opacity:.5;padding:11px 2px}.pay button.on{opacity:1;border-color:var(--ink)}
+.pay{display:flex;gap:6px;margin:8px 0}.pay button{flex:1;color:#fff;border:3px solid transparent;opacity:.5;padding:11px 2px}.pay button.on{opacity:1;border-color:#fff;box-shadow:0 2px 10px #171a2b40}
 #qr,.qrbox{width:max-content;margin:8px auto}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.three .tile{padding:10px 4px;text-align:center;font-size:13px}.three .tile b{font-size:clamp(17px,5.5vw,30px);overflow-wrap:anywhere}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.three .tile{display:block;padding:10px 4px;text-align:center;font-size:13px}.three .tile span{font-size:13px}.three .tile b{font-size:clamp(17px,5.5vw,30px);overflow-wrap:anywhere;white-space:normal}
 .calhead{display:flex;justify-content:space-between;align-items:center}.calhead label{position:relative;text-align:center}.calhead input{position:absolute;inset:0;opacity:0;margin:0}button:disabled{opacity:.3}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0}.week button{padding:5px 0;border:0;background:#f4f5fb}.week button.on{background:var(--blue);color:#fff}.week i{display:block;width:5px;height:5px;margin:auto;border-radius:9px;background:var(--gold)}
 .head{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.plus{width:52px;height:52px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:30px;padding:0}
-.card{display:flex;align-items:center;gap:10px;width:100%;border:0;padding:0;text-align:left}.card span{flex:1;min-width:0}.card img,.card em{width:54px;height:54px;border-radius:14px;object-fit:cover;background:#f3efff;display:grid;place-items:center;font-style:normal;font-size:26px}.card small{color:#087f5b;margin-left:6px}
+.card{display:flex;align-items:center;gap:10px;width:100%;border:0;padding:0;text-align:left}.card span{flex:1;min-width:0}.card img,.card em{width:54px;height:54px;border-radius:14px;object-fit:cover;background:#f3efff;border:1px solid #e6dcff;display:grid;place-items:center;font-style:normal;font-size:26px}.card small{color:#087f5b;margin-left:6px}
 .edit{margin-top:10px}.two{display:flex;gap:8px}.two label{flex:1;min-width:0}.edit .go{width:100%}
 .edit .del{width:100%;margin-top:6px;color:var(--red);border-color:var(--red)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{border-radius:99px;padding:5px 12px;background:#f4f5fb}
@@ -59,6 +60,14 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .pop{animation:pop .32s ease}
 .big,.tile b,.totalbar{animation:pop .3s ease;transform-origin:left center}
 .hl{background:#f3e8ff;border:2px solid #d8b4fe;border-radius:18px;padding:10px 14px;margin:10px 0}
+.pl-title{font-size:18px;font-weight:800;margin:0 0 6px;padding-left:10px;border-left:4px solid var(--blue);line-height:1.2}
+.pl-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #e7e2f6;font-size:16px}
+.pl-line:last-of-type{border-bottom:0}
+.pl-line span{color:#4a5068;font-weight:600}.pl-line.neg span{color:var(--red);font-weight:700}.pl-line.neg b{color:var(--red)}.pl-line b{white-space:nowrap;font-weight:700}
+.pl-total{margin-top:10px;border-radius:16px;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff}
+.pl-total span{font-size:18px;font-weight:800;letter-spacing:.2px}.pl-total b{font-size:30px;font-weight:800;line-height:1;white-space:nowrap}
+.pl-total.win{background:linear-gradient(135deg,#047857,#10b981);border-bottom:2px solid #a7f3d0;box-shadow:0 5px 16px #05966938}
+.pl-total.loss{background:linear-gradient(135deg,#b91c1c,#ef4444);border-bottom:2px solid #fecaca;box-shadow:0 5px 16px #dc262638}
 .empty{text-align:center;color:#5b607a;padding:18px 8px}
 .totalbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#5b21b6,#9333ea);color:#fff;border-radius:18px;padding:14px 18px;margin:10px 0;box-shadow:0 6px 18px #5b21b640}
 .totalbar span{font-size:20px;font-weight:700;line-height:1.15;letter-spacing:.1px;white-space:nowrap}.totalbar b{font-size:32px;font-weight:800;line-height:1.05;white-space:nowrap}
@@ -71,7 +80,7 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);background:#171a2b;color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:100;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .hright{display:flex;align-items:center;gap:6px;min-width:0}
-#acct{display:flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px 4px 4px;border:2px solid #e3e5f0;font-size:13px;max-width:140px}
+#acct{display:flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px 4px 4px;border:2px solid #dcd4f5;font-size:13px;max-width:140px;box-shadow:0 2px 8px #5b21b614}
 #acct .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#5b21b6,#9333ea);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;overflow:hidden}
 #acct .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gate{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#f3e8ff,#f4f5fb 55%,#fff);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
@@ -98,6 +107,7 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .bigav{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#5b21b6,#9333ea);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;flex:none}
 .dev a{color:var(--blue);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
 button:focus-visible,input:focus-visible{outline:3px solid #5b21b680;outline-offset:2px}
+input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px #5b21b622}
 @media (min-width:560px){.backdrop{align-items:center;padding:20px}.sheet{border-radius:24px;max-height:88vh}}
 @media (max-width:400px){nav{width:58px;border-radius:18px;padding:4px;gap:2px}nav button{font-size:10px;padding:8px 0}nav button span{font-size:22px}main{padding:0 6px calc(20px + env(safe-area-inset-bottom,0px));gap:6px}header{padding:10px 8px}h1{font-size:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid button{min-height:92px;font-size:16px}.box{padding:12px;border-radius:18px}.big{font-size:30px}.tile b{font-size:30px}.two{flex-direction:column}.two label{width:100%}.pay button{padding:12px 0;font-size:15px}.chips button{padding:8px 12px}.sheet{padding:0 12px calc(14px + env(safe-area-inset-bottom,0px))}}
 @media (min-width:401px) and (max-width:480px){nav{width:68px}nav button{font-size:11px}main{gap:8px}}
@@ -770,7 +780,7 @@ function analysisView(){
  <div class="tile today"><span>Sales ${cur?(anaTab==='week'?'this week':'this month'):(anaTab==='week'?'that week':'that month')} (${sales.length} ${sales.length===1?'bill':'bills'})</span><b>${inr(total)}</b></div>
  <div class="three"><div class="tile Cash"><span>💵 Cash sales</span><b>${inr(cash)}</b></div><div class="tile UPI"><span>📱 UPI sales</span><b>${inr(upi)}</b></div><div class="tile Udhaar"><span>📒 Udhaar unpaid</span><b>${inr(udh)}</b></div></div>
  <div class="box"><b>${anaTab==='week'?'Sales by day':'Sales by week'}</b>${total?bars:'<p class="small">No sales in this period yet.</p>'}</div>
- <div class="box"><b>${title} summary</b>${row('Total sales',inr(total))}${row('− Cost of items sold',inr(cost))}${row('− Expenses',inr(exp))}<div class="big hl ${profit<0?'red':'green'}">${profit<0?'Loss '+inr(-profit):'Profit '+inr(profit)}</div>${row('Average per day',inr(avg))}${row('Best day',best?fmtDate(best.d)+' · '+inr(best.amt):'—')}</div>
+ <div class="box pl-box"><div class="pl-title">${title} summary</div><div class="pl-line"><span>Total sales</span><b>${inr(total)}</b></div><div class="pl-line neg"><span>− Cost of items sold</span><b>${inr(cost)}</b></div><div class="pl-line neg"><span>− Expenses</span><b>${inr(exp)}</b></div><div class="pl-total ${profit<0?'loss':'win'}"><span>${profit<0?'Loss':'Profit'}</span><b>${inr(Math.abs(profit))}</b></div><div class="pl-line" style="margin-top:8px"><span>Average per day</span><b>${inr(avg)}</b></div><div class="pl-line"><span>Best day</span><b>${best?fmtDate(best.d)+' · '+inr(best.amt):'—'}</b></div></div>
  ${topItems.length?`<div class="box"><b>🏆 Best selling items</b>${topItems.slice(0,8).map(o=>row(`${esc(o.name)} <span class="small">× ${qtyStr(o.qty)}${o.unit?' '+esc(o.unit):''}${o.unit&&o.pack>1?` (${qtyStr(o.baseQty)} ${esc(o.base)})`:''}</span><br><small style="color:#087f5b">Profit ${inr(o.profit)}</small>`,`<b>${inr(o.amount)}</b>`)).join('')}</div>`:''}
  ${expList.length?`<div class="box"><b>💸 Expenses by type</b>${expList.map(a=>row(esc(a[0]),inr(a[1]))).join('')}</div>`:''}`;
 }
@@ -789,7 +799,7 @@ Sell(){const st=S();
  }).join('');
  const log=`<div class="box"><b>Items sold today</b>${Object.entries(sold).sort((a,b)=>b[1]-a[1]).map(a=>row(esc(a[0]),qtyStr(a[1]))).join('')||'<p class="small">Nothing sold yet.</p>'}</div><div class="box"><div class="bhead"><b>🧾 Today’s bills, newest first</b><span class="bcount">${s.length} ${s.length===1?'bill':'bills'} · ${inr(sum(s,x=>x.total))}</span></div>${billsHtml||'<p class="empty">Saved bills will appear here.</p>'}</div>`;
  const allItems=st.items.filter(i=>i.price>0);
- return `<div class="tile today"><span>Sold today (${s.length} bills)</span><b>${inr(sum(s,x=>x.total))}</b></div>
+ return `<div class="menu-label">Menu</div>
  ${allItems.length>8?`<div class="sellsearch"><span aria-hidden="true">🔍</span><input id="sellQ" type="search" placeholder="Search ${allItems.length} items" value="${esc(sellQ)}" autocomplete="off" aria-label="Search items" oninput="sellSearch(this.value)"><button id="sellClear" type="button" aria-label="Clear search" style="${sellQ?'':'display:none'}" onclick="sellSearch('');const q=$('sellQ');if(q){q.value='';q.focus()}">×</button></div>`:''}
  <div class="grid sellgrid" id="sellGrid" onscroll="sellScroll=this.scrollTop">${sellGridHtml(sellQ)}</div>
  <div class="box"><div class="cartlist" id="cartList" onscroll="cartScroll=this.scrollTop">${st.items.filter(i=>cart[i.id]).map(i=>`<div class="row crow" onclick="add('${i.id}',1)" title="Tap to add one more"><span class="crow-l"><span class="cico">${i.img?`<img src="${esc(i.img)}" alt="">`:'🍴'}</span><span class="cname">${esc(i.name)} × ${qtyStr(cart[i.id])}${i.unit?' '+esc(i.unit):''}</span></span><span class="crow-r"><button type="button" aria-label="Remove one" onclick="event.stopPropagation();add('${i.id}',-1)">−</button><button type="button" aria-label="Add one" onclick="event.stopPropagation();add('${i.id}',1)">+</button><b>${inr(Math.round(cart[i.id]*i.price))}</b></span></div>`).join('')}</div>
@@ -800,7 +810,7 @@ Dashboard(){const st=S(),d=pick,s=st.sales.filter(x=>x.date==d&&!x.cancelled),
  got=m=>sum(s.filter(x=>x.paid!=='No'&&x.pay===m),x=>x.total),
  collected=sum(st.receipts.filter(r=>!r.cancelled&&String(r.note||'').indexOf('Udhaar paid')===0&&r.date==d),x=>x.amount),
  exToday=Store.expensesIn(d,d),
- calc=(title,ss,ex)=>{const sales=sum(ss,x=>x.total),cost=sum(ss,x=>x.cost),e=sum(ex,x=>x.amount),p=sales-cost-e;return `<div class="box"><b>${title}</b>${row('Total sales',inr(sales))}${row('− Cost of items sold',inr(cost))}${row('− Expenses',inr(e))}<div class="big hl ${p<0?'red':'green'}">${p<0?'Loss '+inr(-p):'Profit '+inr(p)}</div></div>`},
+ calc=(title,ss,ex)=>{const sales=sum(ss,x=>x.total),cost=sum(ss,x=>x.cost),e=sum(ex,x=>x.amount),p=sales-cost-e;return `<div class="box pl-box"><div class="pl-title">${title}</div><div class="pl-line"><span>Total sales</span><b>${inr(sales)}</b></div><div class="pl-line neg"><span>− Cost of items sold</span><b>${inr(cost)}</b></div><div class="pl-line neg"><span>− Expenses</span><b>${inr(e)}</b></div><div class="pl-total ${p<0?'loss':'win'}"><span>${p<0?'Loss':'Profit'}</span><b>${inr(Math.abs(p))}</b></div></div>`},
  tile=(c,label,v)=>`<div class="tile ${c}"><span>${label}</span><b>${inr(v)}</b></div>`;
  const dayItems=Object.values(s.reduce((by,x)=>{st.sale_items.filter(si=>si.sale_id===x.id).forEach(si=>{const k=(si.item_id||si.name)+'|'+(si.unit||'');const o=by[k]||(by[k]={name:si.name,qty:0,unit:si.unit||'',amount:0});o.qty+=Number(si.qty)||0;o.amount+=Number(si.amount)||0});return by},{})).sort((a,b)=>b.amount-a.amount);
  const soldBox=`<div class="box"><b>🛒 Items sold ${d==day()?'today':'on '+fmtDate(d)}</b>${dayItems.length?dayItems.map(o=>row(`${esc(o.name)} <small style="color:#5b607a;font-weight:600">× ${qtyStr(o.qty)}${o.unit?' '+esc(plu(o.unit,o.qty)):''}</small>`,inr(o.amount))).join('')+`<div class="row" style="border-bottom:0;font-weight:700"><span>Total sold</span><b>${inr(sum(dayItems,o=>o.amount))}</b></div>`:'<p class="small">Nothing sold on this day.</p>'}</div>`;
