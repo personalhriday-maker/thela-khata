@@ -38,8 +38,9 @@
     </application>
 
     <!-- Permissions -->
-    <!-- Shop features work fully offline. INTERNET is used only to check GitHub Releases
-         for a newer app version; shop data (items, bills, stock, expenses, photos) stays on the phone. -->
+    <!-- Shop features work fully offline. INTERNET is used only to check GitHub Releases for a newer app
+         version and, when the user turns it on, for the optional Google Drive backup. Shop data stays on the
+         phone unless the user turns on Google Drive backup. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
 </manifest>

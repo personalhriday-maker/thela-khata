@@ -1,7 +1,7 @@
 # StallSathi
 
 Offline billing, stock, udhaar, expenses and profit app for roadside cart sellers in India.
-Built with Capacitor (Android WebView) + plain HTML/JS and SQLite on the phone. **All data stays on the user's phone** — no account, no cloud, no ads, no internet permission.
+Built with Capacitor (Android WebView) + plain HTML/JS and SQLite on the phone. **All data stays on the user's phone by default** — no StallSathi account, no ads, no tracking. An optional Google Drive backup uploads a backup file to the user's own Drive only when the user turns it on.
 
 ## Features
 
@@ -13,8 +13,8 @@ Built with Capacitor (Android WebView) + plain HTML/JS and SQLite on the phone. 
 - **Udhaar**: unpaid customer list with "Got cash" / "Got UPI".
 - **Expense**: daily expenses and fixed expenses that repeat every day or every month (counted automatically, split by day for partial months).
 - **Donation**: maker name, Instagram, support email, UPI ID and offline UPI QR for donations.
-- **Backup**: export / import one JSON file with all tables including photos.
-- **Account & app lock**: optional 4-digit PIN (asked when the app opens and after 1 minute in the background; saved as a salted hash in the local database), local Google account name/email shown on the home screen, and developer credit. Still no internet permission.
+- **Backup**: export / import one JSON file with all tables including photos. Optional **Google Drive backup**: sign in with Google, upload the backup to the app's hidden folder in the user's own Drive, and restore it on a new phone with the same account (see `docs/GOOGLE_DRIVE.md`).
+- **Account & app lock**: optional 4-digit PIN (asked when the app opens and after 1 minute in the background; saved as a salted hash in the local database), local Google account name/email shown on the home screen, and developer credit.
 - **Offline**: fonts and QR library bundled locally; Android back button closes a form, then returns to Sell, then minimises the app.
 
 ## Project layout
@@ -28,10 +28,11 @@ www/                         Web app (UI + data module)
   js/qrcode.LICENSE.txt      QR library licence
 android/                     Capacitor Android project
   app/build.gradle           Version + release signing from env / keystore.properties
-  app/src/main/AndroidManifest.xml   No INTERNET permission (offline by design)
+  app/src/main/AndroidManifest.xml   INTERNET permission (update check + optional Google Drive backup only)
 .github/workflows/release.yml      Push to main → signed .apk → GitHub Release
 docs/DIRECT_APK.md           How users download the APK directly from GitHub
 docs/PLAY_STORE.md           Step-by-step Google Play publishing guide
+docs/GOOGLE_DRIVE.md         One-time Google Cloud setup for Google Drive backup
 docs/STORE_LISTING.md        Store text, graphics sizes, Data safety answers
 docs/privacy.html            Privacy policy web page (for GitHub Pages)
 PRIVACY.md                   Privacy policy (Markdown)

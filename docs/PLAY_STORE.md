@@ -7,11 +7,11 @@ automatically builds a new version and sends it to Google Play. Users then get t
 check the current price on the sign-up page). Publishing a free app has no further Play fees. GitHub and
 GitHub Actions are free for a project like this.
 
-**Where user data lives:** only on the user's phone. The app does not ask for the INTERNET permission, has no
-login, no cloud database, no ads and no analytics. The app has only a local 4-digit PIN lock and a name/email
-stored on the phone. The only way data leaves the phone is when the user taps
-**Export backup** and chooses where to save the file. Keep it that way (do not add internet permission or a
-cloud database to this repo).
+**Where user data lives:** on the user's phone by default. The app has no StallSathi account, no StallSathi
+server, no ads and no analytics. It uses the INTERNET permission only to check GitHub for app updates and, if
+the user turns it on, to upload a backup file to the user's own Google Drive (`drive.appdata` scope). Nothing is
+uploaded while Google Drive backup is off. Users can also export/import a backup file by hand. See
+`docs/GOOGLE_DRIVE.md` for the one-time Google Cloud setup.
 
 ---
 
@@ -122,13 +122,14 @@ For reference, the four values you will add as GitHub secrets are:
      the option that says the app does not provide any financial features/services. (The UPI QR shown on the
      bill screen only contains the shop's own UPI ID; the app does not process or verify the payment.)
 4. **Data safety answers** (left menu → Policy → App content → Data safety):
-   - Does your app collect or share any of the required user data types? **No**
-   - Is all of the user data collected by your app encrypted in transit? Not applicable (nothing is collected
-     or sent).
-   - Do you provide a way for users to request that their data is deleted? Not applicable — no data is
-     collected on any server; the user can delete everything by clearing app storage/uninstalling.
-   - Everything else: no data types to tick.
-   - Save. This matches the app: no INTERNET permission, local SQLite database only, no ads, no analytics.
+   - No data goes to the developer. The app has no StallSathi server and no analytics.
+   - The optional Google Drive backup (v1.3.0 and later) uploads the user's backup file to the user's own
+     Google Drive only after the user turns it on, over HTTPS. Update these answers in Play Console before
+     releasing v1.3.0, so they match the new privacy policy (`docs/privacy.html`).
+   - Users can delete their data in the app, by clearing app storage/uninstalling, or by deleting the app's
+     hidden backup data in Google Drive (drive.google.com → Settings → Manage apps → Delete hidden app data).
+     They can remove the app's Google access at https://myaccount.google.com/permissions.
+   - No ads, no analytics, no third-party tracking.
 5. **Store listing** (left menu → Grow → Store presence → Main store listing): copy the text from
    `docs/STORE_LISTING.md`. Upload:
    - App icon: **512 × 512 px** PNG (high-res icon, no transparency needed).
@@ -248,8 +249,8 @@ the same, and Play accepts that.
    the bug, commit and push. The new build gets a higher versionCode automatically.
 
 **Do not:**
-- add `android.permission.INTERNET` or any network/cloud code to this app (it would break the privacy
-  promise and the Data safety answers);
+- add any server, ads or analytics to this app, or upload data anywhere except the user's own Google Drive
+  and only after the user turns on Google Drive backup;
 - reuse or lower a versionCode, or upload with a different keystore;
 - commit `*.jks`, `keystore.properties`, service-account JSON, or passwords.
 

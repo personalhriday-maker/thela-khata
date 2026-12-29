@@ -24,7 +24,7 @@ Made for daily use by cart sellers, it keeps your whole day's work in one place:
 WORKS WITHOUT INTERNET
 • No online sign-up, no monthly fee. Add an optional 4-digit PIN lock.
 • Works in airplane mode, in a market with no signal, or anywhere.
-• Your shop data stays on your phone only. Nothing is uploaded to any cloud.
+• Your shop data stays on your phone. You can turn on optional Google Drive backup to keep a copy in your own Google Drive.
 • No ads and no tracking.
 
 BILLING IN SECONDS
@@ -52,13 +52,14 @@ EXPENSES
 • They are counted automatically in your profit.
 
 PROFIT AND ANALYSIS
-• Dashboard: cash, UPI and udhaar for the day, plus today's profit and all-days profit.
+• Dashboard: cash, UPI and udhaar for the day, today's profit and the items sold on that day.
 • Analysis: weekly and monthly sales, best-selling items, profit per item, expenses by type, average per day and best day.
 
 BACKUP AND RESTORE
 • Export a backup file with everything — items, photos, bills, stock records, expenses and settings.
 • Import it on the same phone or a new phone. Keep the file safe.
-• The app works offline forever; you only need a backup when you change phones or want extra safety.
+• Optional Google Drive backup: sign in with Google and keep the backup in your own Google Drive. Restore it on a new phone with the same Google account.
+• The app works offline forever; backup is used only when you change phones or want extra safety.
 
 SIMPLE FOR EVERYONE
 • Add a 4-digit PIN lock so others cannot open your khata.
@@ -84,8 +85,8 @@ SIMPLE FOR EVERYONE
 | App access | All functionality available without special access (no login) |
 | Ads | No, the app does not contain ads |
 | Target audience | 18 and over |
-| Data collected / shared | None — "No" to collecting or sharing any data type |
-| Data encrypted in transit | Not applicable (no data leaves the phone) |
+| Data collected / shared | No data is collected or shared with the developer. Optional Google Drive backup sends a backup file to the user's own Google Drive only when the user turns it on — see the privacy policy and `docs/GOOGLE_DRIVE.md` |
+| Data encrypted in transit | Yes — HTTPS for Google Drive backup and update checks (nothing is sent when backup is off) |
 | Government / news / health app | No |
 | Financial features | None — it is a record-keeping/billing tool; it does not lend, hold, process or transfer money |
 | Category | Business |

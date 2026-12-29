@@ -362,6 +362,7 @@
 
   /* ---------- core state ---------- */
   var adapter = null;
+  var loadedOnce = false;
   var state = { items: [], sales: [], sale_items: [], stock_moves: [], receipts: [], expenses: [], settings: [{ id: 's', shop: 'My Stall', upi: '' }], donations: [] };
 
   async function replaceRows(rows) {
@@ -369,7 +370,7 @@
     /* Keep local app-lock / account keys (auth_*) in meta when importing a backup. */
     var keepMeta = [];
     try {
-      keepMeta = (await adapter.all('meta')).filter(function (r) { return String(r.key || '').indexOf('auth_') === 0; });
+      keepMeta = (await adapter.all('meta')).filter(function (r) { var k = String(r.key || ''); return k.indexOf('auth_') === 0 || k === 'drive_backup'; });
     } catch (e) { keepMeta = []; }
     DATA_TABLES.forEach(function (t) { ops.push({ op: 'clear', table: t }); });
     TABLES.forEach(function (t) {
@@ -458,6 +459,11 @@
     settings.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
     if (!settings.length) settings.push({ id: 's', shop: 'My Stall', upi: '' });
     state = { items: items, sales: sales, sale_items: sale_items, stock_moves: moves, receipts: receipts, expenses: expenses, settings: settings, donations: donations };
+    /* Tell the screen after the first load that data changed (used by the optional Google Drive auto backup). */
+    if (loadedOnce) {
+      try { if (typeof window.__dataChanged === 'function') window.__dataChanged(); } catch (e) {}
+    }
+    loadedOnce = true;
   }
 
   /* ---------- writes ---------- */
