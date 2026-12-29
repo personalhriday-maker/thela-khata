@@ -431,7 +431,7 @@
     await reload();
   }
 
-  async function reload() {
+  async function reload(silent) {
     var all = await Promise.all(TABLES.map(function (t) { return adapter.all(t); }));
     var items = all[1], sales = all[2], sale_items = all[3], moves = all[4], receipts = all[5], expenses = all[6], settings = all[7], donations = all[8];
     items.forEach(function (i) {
@@ -460,7 +460,8 @@
     if (!settings.length) settings.push({ id: 's', shop: 'My Stall', upi: '' });
     state = { items: items, sales: sales, sale_items: sale_items, stock_moves: moves, receipts: receipts, expenses: expenses, settings: settings, donations: donations };
     /* Tell the screen after the first load that data changed (used by the optional Google Drive auto backup). */
-    if (loadedOnce) {
+    /* A silent reload (used by exportData) must not fire the change event, or the auto backup would trigger itself. */
+    if (loadedOnce && !silent) {
       try { if (typeof window.__dataChanged === 'function') window.__dataChanged(); } catch (e) {}
     }
     loadedOnce = true;
@@ -771,7 +772,7 @@
 
   /* ---------- backup ---------- */
   async function exportData() {
-    await reload();
+    await reload(true);
     var data = {};
     DATA_TABLES.forEach(function (t) { data[t] = state[t].map(function (r) { return Object.assign({}, r); }); });
     return { app: 'thela-khata', format: 1, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data: data };

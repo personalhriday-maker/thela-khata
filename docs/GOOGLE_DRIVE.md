@@ -55,7 +55,7 @@ Create one Android client for each key you use:
 | Debug key (only for testing a local debug build) | `46:B3:F9:36:76:5B:8F:C2:6D:E5:C5:43:F6:3D:15:72:DB:47:32:4B` |
 
 You can check the SHA-1 of an APK with:
-`apksigner verify --print-certs StallSathi-1.4.0.apk`
+`apksigner verify --print-certs StallSathi-1.4.1.apk`
 
 You can add more than one Android OAuth client to the same project. No client ID is copied into the app.
 All clients must be in the same project where the Google Drive API is enabled.
@@ -66,6 +66,8 @@ All clients must be in the same project where the Google Drive API is enabled.
   uploads the first backup.
 - After that, the app uploads again about 5 seconds after a data change, and once each day when the app
   is opened or brought back to the front (if the last backup was on an earlier date).
+- The app uploads only when the data changed since the last backup. An unchanged app does not upload again,
+  so it uses less mobile data.
 - On later days the app asks Google for a token without showing a sign-in screen
   (`authorize({ silent: true })`). Google returns a token if access was granted before. If Google needs
   the user again, the app shows **Tap Back up now to sign in again** and never opens a sign-in screen
@@ -104,6 +106,12 @@ All clients must be in the same project where the Google Drive API is enabled.
   new file if it is gone.
 - **Works on one phone but not another:** each signing key needs its SHA-1 registered
   (debug build vs upload/Play build).
+- **Turn off, then turn on again says "Google Drive access was not given":** Google Play Services keeps the
+  old sign-in token in a local cache for a short time. v1.4.1 clears that cached token when backup is turned
+  off, and clears it again if Google says the token is not valid. Then the app asks Google for access again
+  (the Google consent screen). On older builds, wait about one hour or clear the Google Play Services cache.
+- **The last backup time changes every few seconds (v1.4.0):** v1.4.0 uploaded the backup again right after
+  each upload, because reading the data for the backup fired the "data changed" event. v1.4.1 fixes this.
 - **Existing user from v1.3.0 test builds:** v1.3.0 used the hidden `drive.appdata` folder. Delete the
   app's old hidden data in Google Drive (`drive.google.com → Settings → Manage apps → StallSathi →
   Options → Delete hidden app data`) and turn backup on again with v1.4.0.

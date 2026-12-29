@@ -11,6 +11,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.ClearTokenRequest;
 import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.CommonStatusCodes;
@@ -69,6 +70,25 @@ public class GoogleDrivePlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("cancelled", true);
         call.resolve(ret);
+    }
+
+    /** Remove one access token from the Google Play Services token cache (used when a cached token is no longer valid). */
+    @PluginMethod
+    public void clearToken(PluginCall call) {
+        String token = call.getString("token");
+        if (token == null || token.isEmpty()) {
+            call.resolve();
+            return;
+        }
+        try {
+            Identity.getAuthorizationClient(getActivity())
+                .clearToken(ClearTokenRequest.builder().setToken(token).build())
+                .addOnSuccessListener(v -> call.resolve())
+                .addOnFailureListener(e -> call.reject(
+                    "Google token clear failed: " + (e.getMessage() != null ? e.getMessage() : "unknown error"), e));
+        } catch (Exception e) {
+            call.reject("Google token clear failed: " + (e.getMessage() != null ? e.getMessage() : "unknown error"), e);
+        }
     }
 
     @PluginMethod

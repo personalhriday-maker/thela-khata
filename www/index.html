@@ -160,7 +160,7 @@ const plu=(u,q)=>{u=String(u||'');if(!u)return '';if(Math.abs((Number(q)||0)-1)<
 const oneU=u=>{u=String(u||'');if(/^pcs$/i.test(u))return 'pc';if(/^nos$/i.test(u))return 'no';if(/ss$/i.test(u))return u;if(/(s|x|z|ch|sh)$/i.test(u)&&u.length>2)return u.replace(/(es|s)$/i,'');return u};
 const stockSellTxt=i=>i.unit?`${stockSell(i)} ${plu(i.unit,stockSell(i))}`:'';
 const service=()=>Store.setting();
-let open=null,pick=day(),tab='Sell',cart={},pay='Cash',last=null,ed=null,expOpen=false,dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='';
+let open=null,pick=day(),tab='Sell',cart={},pay='Cash',last=null,ed=null,expOpen=false,dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='',driveLastSig='';
 const set=()=>service();
 const sum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)),0);
 const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]*i.price):0),0);
@@ -197,7 +197,7 @@ document.addEventListener('click',e=>{
  playDrop();
 },true);
 /* ---------- developer credit ---------- */
-const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',upi:'hridayranjan2@okhdfcbank',version:'1.4.0'};
+const DEV={name:'Hriday',insta:'neoforge.solution',email:'personalhriday@gmail.com',upi:'hridayranjan2@okhdfcbank',version:'1.4.1'};
 /* ---------- app lock (4-digit PIN) + local Google account (works offline) ---------- */
 let auth={pin:null,user:null,skip:false},gate=null,gatePin='',gateFirst='',gateErr='',gateBusy=false,gateOrigin='setup',gateNext='',bgAt=0,guard={pinN:0,pinT:0,mailN:0,mailT:0},guardTimer=null;
 const waitLeft=t=>Math.max(0,Math.ceil((t-Date.now())/1000));
@@ -525,8 +525,7 @@ async function driveList(token){
  if(!r.ok)throw new Error('Drive list failed (HTTP '+r.status+').');
  const j=await r.json();return (j&&j.files)||[];
 }
-async function driveUpload(token){
- const data=await Store.exportData(),json=JSON.stringify(data);
+async function driveUpload(token,json){
  const list=await driveList(token);
  const boundary='stallsathi'+Date.now().toString(36);
  const meta={name:DRIVE_FILE,mimeType:'application/json'};
@@ -538,17 +537,24 @@ async function driveUpload(token){
  if(!r.ok){let m='';try{m=(await r.json()).error.message||''}catch(e){}throw new Error('Drive upload failed (HTTP '+r.status+')'+(m?': '+m:''));}
  return r.json();
 }
+/* Remove an access token from the Google Play Services cache. Needed when a cached token is no longer valid. */
+async function driveClearTok(token){
+ try{const p=GD();if(p&&p.clearToken&&token)await Promise.race([p.clearToken({token}).catch(()=>{}),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+}
 async function driveRun(fn,silent){
  let token=await driveToken(silent);
- try{return await fn(token)}catch(e){if(/HTTP 401/.test(String(e&&e.message||e))){token=await driveToken(silent);return await fn(token)}throw e}
+ try{return await fn(token)}catch(e){
+  if(/HTTP 401/.test(String(e&&e.message||e))){await driveClearTok(token);token=await driveToken(silent);return await fn(token)}
+  throw e;
+ }
 }
 async function driveTurnOn(){
  if(driveBusy||!GD())return;
  driveBusy=true;driveMsg='Signing in to Google…';draw();
  try{
-  const token=await driveToken();
-  const prof=await driveProfile(token);
-  await driveUpload(token);
+  driveLastSig='';
+  const res=await driveRun(async t=>{const prof=await driveProfile(t);const o=await Store.exportData(),sig=JSON.stringify(o.data),json=JSON.stringify(o);await driveUpload(t,json);return {prof,sig}},false);
+  const prof=res.prof;driveLastSig=res.sig;
   drive={on:true,email:prof.email||(auth.user&&auth.user.email)||'',name:prof.name||(auth.user&&auth.user.name)||'',last:Date.now()};
   await saveDrive();
   driveMsg='Google Drive backup is on. It saves your data after every change and once a day.';
@@ -557,26 +563,27 @@ async function driveTurnOn(){
  driveBusy=false;draw();
 }
 async function driveBackupNow(opts){
- opts=opts||{};const auto=!!opts.auto;
+ opts=opts||{};const auto=!!opts.auto,force=!!opts.force;
  if(driveBusy||driveRestoreBusy)return;
  if(auto&&(!drive.on||!GD()))return;
  if(!GD()){alert('Google Drive backup works only in the Android app.');return}
  if(auto&&navigator.onLine===false){driveMsg='Backup is on. It will upload when the internet comes back.';if(tab==='Settings')draw();return}
- const prevMsg=driveMsg;
- if(!auto){driveBusy=true;driveMsg='Uploading backup to Google Drive…';draw()}
+ driveBusy=true;if(!auto){driveMsg='Uploading backup to Google Drive…';draw()}
  try{
-  await driveRun(driveUpload,auto);
+  const o=await Store.exportData(),sig=JSON.stringify(o.data),json=JSON.stringify(o);
+  /* Skip an automatic upload when the data is the same as the last uploaded backup. */
+  if(auto&&!force&&sig===driveLastSig){driveBusy=false;if(tab==='Settings')draw();return}
+  await driveRun(t=>driveUpload(t,json),auto);
+  driveLastSig=sig;
   drive.last=Date.now();await saveDrive();
-  if(auto){driveMsg='';if(tab==='Settings')draw();}
-  else{driveMsg='Backup uploaded: '+driveWhen(drive.last)+'.';toast('Backup uploaded to Google Drive');driveBusy=false;draw()}
+  if(auto){driveMsg=''}
+  else{driveMsg='Backup uploaded: '+driveWhen(drive.last)+'.';toast('Backup uploaded to Google Drive')}
  }catch(e){
   const need=/signin-needed/.test(String(e&&e.message||e));
-  if(auto){
-   driveMsg=need?'Backup is on. Tap Back up now to sign in again and upload today\'s backup.':'Backup is on, but the last upload failed. Tap Back up now to try again.';
-   if(tab==='Settings')draw();
-  }
-  else{driveMsg=driveErr(e);console.warn('Drive backup:',e);driveBusy=false;draw()}
+  if(auto){driveMsg=need?'Backup is on. Tap Back up now to sign in again and upload today\'s backup.':'Backup is on, but the last upload failed. Tap Back up now to try again.'}
+  else{driveMsg=driveErr(e);console.warn('Drive backup:',e)}
  }
+ driveBusy=false;if(tab==='Settings')draw();
 }
 async function driveRestore(){
  if(driveBusy||driveRestoreBusy)return;
@@ -604,9 +611,10 @@ async function driveRestore(){
 async function driveTurnOff(){
  if(driveBusy)return;
  driveBusy=true;driveMsg='';draw();
- /* Never ask for Google sign-in here. Only revoke a token that is already in memory, best effort. */
- const t=driveTok;driveTok='';
+ /* Never ask for Google sign-in here. Clear the cached token and revoke it, best effort. */
+ const t=driveTok;driveTok='';driveLastSig='';
  if(t&&GD()){
+  await driveClearTok(t);
   try{
    const ctrl=typeof AbortController!=='undefined'?new AbortController():null,tt=ctrl?setTimeout(()=>ctrl.abort(),3000):null;
    await fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST',signal:ctrl?ctrl.signal:undefined});
@@ -629,7 +637,7 @@ window.addEventListener('online',()=>{if(drive.on)scheduleDriveBackup()});
 function driveDailyCheck(){
  if(!drive.on||!GD()||driveBusy||driveRestoreBusy)return;
  if(drive.last&&driveDay(drive.last)===driveDay())return;
- driveBackupNow({auto:true});
+ driveBackupNow({auto:true,force:true});
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)driveDailyCheck()});
 setInterval(driveDailyCheck,30*60*1000);
