@@ -55,11 +55,17 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .seg-freq button.on[data-freq="month"]{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#4f46e5}
 .seg-freq button.on[data-freq="day"]{background:linear-gradient(135deg,#047857,#10b981);border-color:#059669}
 .freq-info{background:#f8f6ff;border:1px solid #e7e2f6;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.4;color:#4a5068;margin:0 0 8px}
-.exp-card{border-left:6px solid var(--c,#5b21b6)}
+.exp-card{border-left:5px solid var(--c,#5b21b6);padding:8px 10px 8px 9px;border-radius:16px;margin-top:8px}
 .exp-card.today{--c:#7c3aed}
 .exp-card.evday{--c:#059669;background:linear-gradient(135deg,#f3fdf8,#fff)}
 .exp-card.evmonth{--c:#4f46e5;background:linear-gradient(135deg,#f4f3ff,#fff)}
-.exp-card .tag{font-size:13px;font-weight:700;padding:2px 10px;margin:2px 0}
+.exp-card .row{padding:0;border-bottom:0;gap:8px;align-items:center}
+.exp-card .row>span{line-height:1.25}
+.exp-card .row>span>b{font-size:15px}
+.exp-card .row small{font-size:12px}
+.exp-card .tag{font-size:11px;font-weight:700;padding:1px 8px;margin:2px 0}
+.exp-card .row>b{font-size:17px;line-height:1.15;text-align:right}
+.exp-card button{padding:4px 7px;font-size:13px;border-radius:10px;min-width:34px;line-height:1.2}
 .exp-sec{display:flex;align-items:center;gap:8px;margin:16px 2px 2px;font-size:13px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#3f3a5c}
 .exp-sec i{width:10px;height:10px;border-radius:50%;background:var(--c,#5b21b6);flex:none}
 .exp-sec small{font-weight:700;color:#7b7694;font-size:12px;background:#eeeaf9;border-radius:99px;padding:1px 8px}
