@@ -54,7 +54,6 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .seg-freq button.on{color:#fff;box-shadow:0 4px 12px #171a2b26}
 .seg-freq button.on[data-freq="month"]{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#4f46e5}
 .seg-freq button.on[data-freq="day"]{background:linear-gradient(135deg,#047857,#10b981);border-color:#059669}
-.freq-info{background:#f8f6ff;border:1px solid #e7e2f6;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.4;color:#4a5068;margin:0 0 8px}
 .exp-card{border-left:5px solid var(--c,#5b21b6);padding:8px 10px 8px 9px;border-radius:16px;margin-top:8px}
 .exp-card.today{--c:#7c3aed}
 .exp-card.evday{--c:#059669;background:linear-gradient(135deg,#f3fdf8,#fff)}
@@ -947,8 +946,7 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  <div class="seg">${[['daily','📅 Today expense'],['fixed','🔁 Fixed expense']].map(a=>`<button class="${expKind===a[0]?'on':''}" onclick="setExpKind('${a[0]}')">${a[1]}</button>`).join('')}</div>
  <p class="small">${expKind==='fixed'?'Fixed expenses are entered once and added automatically.':'Today expense is added to today’s spending, like milk or gas.'}</p>
  ${expKind==='fixed'?`<div class="seg seg-freq">${[['month','🗓️ Every month'],['day','📅 Every day']].map(a=>`<button data-freq="${a[0]}" class="${expFreq===a[0]?'on':''}" aria-pressed="${expFreq===a[0]}" onclick="setExpFreq('${a[0]}')">${expFreq===a[0]?'✓ ':''}${a[1]}</button>`).join('')}</div>
- ${expDateField(dv)}
- <div class="freq-info">${expFreq==='month'?'🗓️ Added to every month. In daily or weekly profit, its amount is split over the days of the month.':'📅 Added to every day from the starting date.'}</div>`:''}
+ ${expDateField(dv)}`:''}
  ${dateModal?datePickerHtml(dv):''}
  <div class="chips">${chips.map(c=>`<button onclick="$('what').value=this.textContent">${c}</button>`).join('')}</div>
  <input id="what" placeholder="Item" value="${esc(wv)}"><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹" value="${esc(av)}"><button class="go" style="width:100%" onclick="expense()">${o?'Update':'Save'}</button>${expOpen?'<button style="width:100%;margin-top:6px" onclick="closeExp()">Cancel</button>':''}</div>${expOpen?'</div></div>':''}
