@@ -66,6 +66,10 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .exp-card .tag{font-size:11px;font-weight:700;padding:1px 8px;margin:2px 0}
 .exp-card .row>b{font-size:17px;line-height:1.15;text-align:right}
 .exp-card button{padding:4px 7px;font-size:13px;border-radius:10px;min-width:34px;line-height:1.2}
+.ico-btn{display:inline-grid;place-items:center;width:34px;height:34px;min-width:0!important;padding:0!important;border-radius:11px!important;border:1.5px solid #ddd6f3;background:linear-gradient(180deg,#fff,#f6f3ff);color:#5b21b6;box-shadow:0 2px 6px #5b21b61c;vertical-align:middle;transition:transform .12s ease,box-shadow .12s ease}
+.ico-btn svg{display:block;width:17px;height:17px}
+.ico-btn:active{transform:scale(.9);box-shadow:0 1px 3px #5b21b61c}
+.ico-btn.del{color:#d92d4b;border-color:#f4c9d2;background:linear-gradient(180deg,#fff,#fff3f5);box-shadow:0 2px 6px #d92d4b17}
 .exp-sec{display:flex;align-items:center;gap:8px;margin:16px 2px 2px;font-size:13px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#3f3a5c}
 .exp-sec i{width:10px;height:10px;border-radius:50%;background:var(--c,#5b21b6);flex:none}
 .exp-sec small{font-weight:700;color:#7b7694;font-size:12px;background:#eeeaf9;border-radius:99px;padding:1px 8px}
@@ -919,7 +923,7 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
   tag=k==='today'?'📅 Today only':k==='evday'?'🔁 Every day':'🗓️ Every month',
   when=k==='today'?'Added '+fmtDate(x.date):'From '+fmtDate(x.date),
   per=k==='today'?'':k==='evday'?'per day':'per month';
-  return `<div class="box exp-card ${k}">${row(`<b>${esc(x.what)}</b><br><span class="tag">${tag}</span><br><small>${when}</small>`,`${inr(x.amount)}${per?`<br><small>${per}</small>`:''}<br><button aria-label="Edit" onclick="fix('${x.id}')">✏️</button> <button aria-label="Delete" onclick="del('${x.id}',this,'Expenses')">🗑️</button>`)}</div>`},
+  return `<div class="box exp-card ${k}">${row(`<b>${esc(x.what)}</b><br><span class="tag">${tag}</span><br><small>${when}</small>`,`${inr(x.amount)}${per?`<br><small>${per}</small>`:''}<br><button class="ico-btn" aria-label="Edit" onclick="fix('${x.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button> <button class="ico-btn del" aria-label="Delete" onclick="del('${x.id}',this,'Expenses')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`)}</div>`},
  sec=(k,label,arr)=>arr.length?`<div class="exp-sec ${k}"><i></i>${label} <small>${arr.length}</small></div>${arr.slice(0,50).map(expCard).join('')}`:'';
  return `<div class="tile Udhaar"><span>Spent today</span><b>${inr(spentToday)}</b></div>
  ${(fixedM||fixedD)?`<div class="box"><b>🔁 Fixed expenses that repeat</b><div class="ftable">${fixedM?`<div class="ftrow ft-month"><span><i></i>Every month</span><b>${inr(fixedM)}</b></div>`:''}${fixedD?`<div class="ftrow ft-day"><span><i></i>Every day</span><b>${inr(fixedD)}</b></div>`:''}</div></div>`:''}
