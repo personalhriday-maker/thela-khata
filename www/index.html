@@ -74,8 +74,11 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:4px 0 10px}
 .date-grid .dw{font-size:11px;font-weight:800;color:#8a84a3;text-align:center;padding:2px 0;text-transform:uppercase}
 .date-grid button{aspect-ratio:1;min-height:38px;padding:0;border:0;border-radius:12px;background:#f7f6fc;font-size:15px;font-weight:700;color:#2a2547;display:grid;place-items:center}
+.date-grid .dw.sun{color:var(--red)}
+.date-grid button.sun{color:var(--red);background:#fff3f5}
 .date-grid button.today{border:2px solid #b79cf5;color:#4c1d95}
-.date-grid button.on{background:linear-gradient(135deg,#5b21b6,#9333ea);color:#fff;box-shadow:0 4px 12px #5b21b640;border-color:transparent}
+.date-grid button.sun.today{color:var(--red);border-color:#f3aab6}
+.date-grid button.on,.date-grid button.sun.on{background:linear-gradient(135deg,#5b21b6,#9333ea);color:#fff;box-shadow:0 4px 12px #5b21b640;border-color:transparent}
 .date-grid button:disabled{opacity:.3;background:#faf9fd}
 .date-grid .dempty{aspect-ratio:1;min-height:38px}
 .date-foot{display:flex;gap:8px}
@@ -450,10 +453,10 @@ function datePickerHtml(dv){
  const today=day(),view=dateView||today.slice(0,7),[y,m]=view.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=first.getDay();
  const pad=n=>String(n).padStart(2,'0'),atNext=(view>=today.slice(0,7));
  let cells='';for(let i=0;i<lead;i++)cells+='<span class="dempty"></span>';
- for(let d=1;d<=days;d++){const k=view+'-'+pad(d);cells+=`<button type="button" class="${k===dv?'on':''}${k===today?' today':''}" ${k>today?'disabled':''} aria-label="${fmt(new Date(y,m-1,d),{day:'numeric',month:'long',year:'numeric'})}" ${k===dv?'aria-current="date"':''} onclick="pickExpDate('${k}')">${d}</button>`}
+ for(let d=1;d<=days;d++){const k=view+'-'+pad(d),sun=new Date(y,m-1,d).getDay()===0;cells+=`<button type="button" class="${sun?'sun ':''}${k===dv?'on':''}${k===today?' today':''}" ${k>today?'disabled':''} aria-label="${fmt(new Date(y,m-1,d),{day:'numeric',month:'long',year:'numeric'})}${sun?', Sunday':''}" ${k===dv?'aria-current="date"':''} onclick="pickExpDate('${k}')">${d}</button>`}
  return `<div class="date-mask" onclick="if(event.target===this)closeDatePicker()"><div class="date-card" role="dialog" aria-modal="true" aria-label="Choose starting date">
   <div class="date-head"><button type="button" class="date-nav" aria-label="Previous month" onclick="dateMoveMonth(-1)">‹</button><b>${fmt(first,{month:'long',year:'numeric'})}</b><button type="button" class="date-nav" aria-label="Next month" ${atNext?'disabled':''} onclick="dateMoveMonth(1)">›</button></div>
-  <div class="date-grid">${['S','M','T','W','T','F','S'].map(w=>`<span class="dw">${w}</span>`).join('')}${cells}</div>
+  <div class="date-grid">${['S','M','T','W','T','F','S'].map((w,i)=>`<span class="dw${i===0?' sun':''}">${w}</span>`).join('')}${cells}</div>
   <div class="date-foot"><button type="button" class="go" onclick="pickExpDate('${today}')">Today</button><button type="button" class="ghost" onclick="closeDatePicker()">Close</button></div>
  </div></div>`}
 function expDateField(dv){
