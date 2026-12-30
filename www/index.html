@@ -264,7 +264,7 @@ const plu=(u,q)=>{u=String(u||'');if(!u)return '';if(Math.abs((Number(q)||0)-1)<
 const oneU=u=>{u=String(u||'');if(/^pcs$/i.test(u))return 'pc';if(/^nos$/i.test(u))return 'no';if(/ss$/i.test(u))return u;if(/(s|x|z|ch|sh)$/i.test(u)&&u.length>2)return u.replace(/(es|s)$/i,'');return u};
 const stockSellTxt=i=>i.unit?`${stockSell(i)} ${plu(i.unit,stockSell(i))}`:'';
 const service=()=>Store.setting();
-let open=null,pick=day(),tab='Sell',cart={},pay='UPI',last=null,sellQ='',sellScroll=0,cartScroll=0,noSheetAnim=false,ed=null,expOpen=false,dateModal=false,dateView='',expTab='',dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='',driveLastSig='';
+let open=null,pick=day(),tab='Sell',cart={},pay='UPI',last=null,sellQ='',sellScroll=0,cartScroll=0,noSheetAnim=false,noDateAnim=false,ed=null,expOpen=false,dateModal=false,dateView='',expTab='',dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='',driveLastSig='';
 const set=()=>service();
 const sum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)),0);
 const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]*i.price):0),0);
@@ -490,15 +490,15 @@ function setExpFreq(f){expSync();expFreq=f;sheetQuietRedraw()}
 function expDateVal(){const draft=expDraft||{},o=ed?S().expenses.find(x=>x.id==ed):null;return (draft.date&&expKind==='fixed')?draft.date:((o&&o.kind==='fixed'&&expKind==='fixed')?o.date:day())}
 function openDatePicker(){expSync();dateModal=true;dateView=day().slice(0,7);sheetQuietRedraw()}
 function closeDatePicker(){dateModal=false;sheetQuietRedraw()}
-function dateMoveMonth(n){const p=(dateView||day().slice(0,7)).split('-').map(Number);const d=new Date(p[0],p[1]-1+n,1);const v=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(v>day().slice(0,7))return;dateView=v;sheetQuietRedraw()}
-function pickExpDate(d){if(!d||d>day())d=day();expSync();expDraft={...(expDraft||{}),date:d};dateModal=false;sheetQuietRedraw()}
+function dateMoveMonth(n){const p=(dateView||day().slice(0,7)).split('-').map(Number);const d=new Date(p[0],p[1]-1+n,1);dateView=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');noDateAnim=true;sheetQuietRedraw()}
+function pickExpDate(d){if(!d)d=day();expSync();expDraft={...(expDraft||{}),date:d};dateModal=false;sheetQuietRedraw()}
 function datePickerHtml(dv){
  const today=day(),view=dateView||today.slice(0,7),[y,m]=view.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=first.getDay();
- const pad=n=>String(n).padStart(2,'0'),atNext=(view>=today.slice(0,7));
+ const pad=n=>String(n).padStart(2,'0');
  let cells='';for(let i=0;i<lead;i++)cells+='<span class="dempty"></span>';
- for(let d=1;d<=days;d++){const k=view+'-'+pad(d),sun=new Date(y,m-1,d).getDay()===0;cells+=`<button type="button" class="${sun?'sun ':''}${k===dv?'on':''}${k===today?' today':''}" ${k>today?'disabled':''} aria-label="${fmt(new Date(y,m-1,d),{day:'numeric',month:'long',year:'numeric'})}${sun?', Sunday':''}" ${k===dv?'aria-current="date"':''} onclick="pickExpDate('${k}')">${d}</button>`}
+ for(let d=1;d<=days;d++){const k=view+'-'+pad(d),sun=new Date(y,m-1,d).getDay()===0;cells+=`<button type="button" class="${sun?'sun ':''}${k===dv?'on':''}${k===today?' today':''}" aria-label="${fmt(new Date(y,m-1,d),{day:'numeric',month:'long',year:'numeric'})}${sun?', Sunday':''}" ${k===dv?'aria-current="date"':''} onclick="pickExpDate('${k}')">${d}</button>`}
  return `<div class="date-mask" onclick="if(event.target===this)closeDatePicker()"><div class="date-card" role="dialog" aria-modal="true" aria-label="Choose starting date">
-  <div class="date-head"><button type="button" class="date-nav" aria-label="Previous month" onclick="dateMoveMonth(-1)">‹</button><b>${fmt(first,{month:'long',year:'numeric'})}</b><button type="button" class="date-nav" aria-label="Next month" ${atNext?'disabled':''} onclick="dateMoveMonth(1)">›</button></div>
+  <div class="date-head"><button type="button" class="date-nav" aria-label="Previous month" onclick="dateMoveMonth(-1)">‹</button><b>${fmt(first,{month:'long',year:'numeric'})}</b><button type="button" class="date-nav" aria-label="Next month" onclick="dateMoveMonth(1)">›</button></div>
   <div class="date-grid">${['S','M','T','W','T','F','S'].map((w,i)=>`<span class="dw${i===0?' sun':''}">${w}</span>`).join('')}${cells}</div>
   <div class="date-foot"><button type="button" class="go" onclick="pickExpDate('${today}')">Today</button><button type="button" class="ghost" onclick="closeDatePicker()">Close</button></div>
  </div></div>`}
@@ -1102,6 +1102,7 @@ function draw(){
  renderUpdBar();
  $('view').innerHTML=views[tab]();
  if(noSheetAnim){document.querySelectorAll('.backdrop,.sheet').forEach(el=>{el.style.animation='none'});noSheetAnim=false}
+ if(noDateAnim){document.querySelectorAll('.date-mask,.date-card').forEach(el=>{el.style.animation='none'});noDateAnim=false}
  if($('sellGrid'))$('sellGrid').scrollTop=sellScroll;
  if($('cartList'))$('cartList').scrollTop=cartScroll;
  if($('qr')){const t=totalPaise();t?new QRCode($('qr'),{text:'upi://pay?pa='+encodeURIComponent(service().upi)+'&pn='+encodeURIComponent(service().shop)+'&am='+String(Number((t/100).toFixed(2)))+'&cu=INR',width:180,height:180}):$('qr').remove()}
