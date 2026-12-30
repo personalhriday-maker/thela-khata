@@ -703,7 +703,6 @@
     var date;
     if (kind === 'fixed') date = input.date || (old && old.kind === 'fixed' ? old.date : today());
     else date = (old && old.kind === 'daily') ? old.date : (input.date || today());
-    if (date > today()) date = today();
     var row = old
       ? Object.assign({}, old, { what: input.what, amount: input.amount, kind: kind, freq: freq, date: date })
       : { id: uid('E'), date: date, what: input.what, amount: input.amount, created_at: now(), kind: kind, freq: freq };

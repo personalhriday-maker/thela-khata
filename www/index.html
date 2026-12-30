@@ -535,7 +535,7 @@ function hideUnitSug(){const box=$('unitSug');if(box)box.hidden=true}
 function setExpKind(k){expSync();expKind=k;dateModal=false;sheetQuietRedraw()}
 function setExpFreq(f){expSync();expFreq=f;sheetQuietRedraw()}
 function expDateVal(){const draft=expDraft||{},o=ed?S().expenses.find(x=>x.id==ed):null;return (draft.date&&expKind==='fixed')?draft.date:((o&&o.kind==='fixed'&&expKind==='fixed')?o.date:day())}
-function openDatePicker(){expSync();dateModal=true;dateView=day().slice(0,7);sheetQuietRedraw()}
+function openDatePicker(){expSync();dateModal=true;const dv=String(expDateVal()||day());dateView=/^\d{4}-\d{2}/.test(dv)?dv.slice(0,7):day().slice(0,7);sheetQuietRedraw()}
 function closeDatePicker(){dateModal=false;sheetQuietRedraw()}
 function dateMoveMonth(n){const p=(dateView||day().slice(0,7)).split('-').map(Number);const d=new Date(p[0],p[1]-1+n,1);dateView=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');noDateAnim=true;sheetQuietRedraw()}
 function pickExpDate(d){if(!d)d=day();expSync();expDraft={...(expDraft||{}),date:d};dateModal=false;sheetQuietRedraw()}
