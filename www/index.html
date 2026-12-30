@@ -99,6 +99,8 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .ftrow b{font-weight:800;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
 .what-wrap{position:relative}
 .what-wrap input{margin:4px 0}
+.unit-wrap{position:relative;display:block}
+.unit-wrap input{margin:4px 0}
 .sug{position:absolute;left:0;right:0;top:calc(100% - 2px);z-index:6;background:#fff;border:2px solid #d8c9fb;border-radius:14px;box-shadow:0 10px 26px #5b21b626;padding:4px;display:flex;flex-direction:column;gap:2px;max-height:220px;overflow-y:auto}
 .sug[hidden]{display:none}
 .sug button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:transparent;border-radius:10px;padding:9px 10px;font-weight:700;font-size:15px;text-align:left;width:100%}
@@ -498,6 +500,11 @@ function sheetQuietRedraw(){const s=document.querySelector('.sheet');const top=s
 function expSuggest(){const inp=$('what'),box=$('expSug');if(!inp||!box)return;const q=inp.value.trim().toLowerCase(),seen=new Set();expSugList=[];S().expenses.slice().sort((a,b)=>(b.created_at-a.created_at)||String(b.id).localeCompare(String(a.id))).forEach(x=>{const nm=String(x.what||'').trim(),k=nm.toLowerCase();if(!nm||seen.has(k))return;seen.add(k);if(k!==q&&k.includes(q))expSugList.push({name:nm,amount:Number(x.amount)||0})});if(!expSugList.length){box.hidden=true;box.innerHTML='';return}expSugList=expSugList.slice(0,6);box.innerHTML=expSugList.map((s,i)=>`<button type="button" onmousedown="event.preventDefault()" onclick="pickExpSug(${i})"><span>${esc(s.name)}</span><small>${inr(s.amount)}</small></button>`).join('');box.hidden=false}
 function pickExpSug(i){const s=expSugList[i];if(!s)return;const inp=$('what'),box=$('expSug');if(inp)inp.value=s.name;if(box){box.hidden=true;box.innerHTML=''}expSync();const amt=$('amt');if(amt&&!amt.value)amt.focus()}
 function hideExpSug(){const box=$('expSug');if(box)box.hidden=true}
+let unitSugList=[],unitSugFor='';
+const UNIT_SUGS=['plate','packet','cup','glass','bowl','bottle','piece','cone','box','kg','g','ltr','ml','pcs','nos'];
+function unitSuggest(id){unitSugFor=id;const inp=$('v'+id),box=$('unitSug');if(!inp||!box)return;const q=inp.value.trim().toLowerCase();unitSugList=UNIT_SUGS.filter(u=>u.includes(q)&&u!==q).slice(0,8);if(!unitSugList.length){box.hidden=true;box.innerHTML='';return}box.innerHTML=unitSugList.map((u,i)=>`<button type="button" onmousedown="event.preventDefault()" onclick="pickUnitSug(${i})"><span>${esc(u)}</span></button>`).join('');box.hidden=false}
+function pickUnitSug(i){const u=unitSugList[i];if(!u)return;const inp=$('v'+unitSugFor),box=$('unitSug');if(inp){inp.value=u;profitHint(unitSugFor)}if(box){box.hidden=true;box.innerHTML=''}}
+function hideUnitSug(){const box=$('unitSug');if(box)box.hidden=true}
 function setExpKind(k){expSync();expKind=k;dateModal=false;sheetQuietRedraw()}
 function setExpFreq(f){expSync();expFreq=f;sheetQuietRedraw()}
 function expDateVal(){const draft=expDraft||{},o=ed?S().expenses.find(x=>x.id==ed):null;return (draft.date&&expKind==='fixed')?draft.date:((o&&o.kind==='fixed'&&expKind==='fixed')?o.date:day())}
@@ -1001,7 +1008,7 @@ Items(){const st=S();
     </div>
    </div>
    <label>Item name<input id="n${i.id}" value="${esc(i.name)}" placeholder="e.g. Chai, Momo, Chicken roll" oninput="profitHint('${i.id}')"></label>
-   <label>Sold in (leave empty to sell by stock unit)<input id="v${i.id}" value="${esc(unit)}" placeholder="e.g. plate, packet - or leave empty" oninput="profitHint('${i.id}')"></label>
+   <label>Sold in (leave empty to sell by stock unit)<span class="unit-wrap"><input id="v${i.id}" value="${esc(unit)}" placeholder="e.g. plate, packet - or leave empty" autocomplete="off" oninput="unitSuggest('${i.id}');profitHint('${i.id}')" onfocus="unitSuggest('${i.id}')" onblur="setTimeout(hideUnitSug,160)"><span id="unitSug" class="sug" hidden></span></span></label>
    <div class="two">
     <label>Sell price ₹ <small id="pl${i.id}">for 1 ${esc(oneU(sell))}</small><input id="p${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(i.price)):''}" oninput="profitHint('${i.id}')"></label>
     <label>Cost price ₹ <small id="cl${i.id}">for 1 ${esc(oneU(sell))}</small><input id="c${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(dispCost)):''}" oninput="profitHint('${i.id}')"></label>
@@ -1020,7 +1027,7 @@ Items(){const st=S();
    <button class="go" onclick="item('${i.id}')">Save</button>
    ${i.id?`<button class="del" onclick="del('${i.id}',this)">🗑️ Delete</button>`:''}
   </div>`};
- return `<div class="head" style="margin-top:4px"><b>🍽️ Items (${st.items.length})</b><button class="plus" aria-label="Add item" onclick="edit('new')">${open=='new'?'×':'+'}</button></div>
+ return `<div class="head" style="margin-top:4px"><b>🍽️ Menu Items (${st.items.length})</b><button class="plus" aria-label="Add item" onclick="edit('new')">${open=='new'?'×':'+'}</button></div>
  ${st.items.map(i=>{const prof=profitUnit(i);return `<div class="box"><button class="card" aria-expanded="${open==i.id}" onclick="edit('${i.id}')">${i.img?`<img src="${esc(i.img)}" alt="">`:'<em>🍴</em>'}<span><b>${esc(i.name)}</b><br>₹${moneyStr(i.price)}${i.unit?` <small>/ ${esc(i.unit)}</small>`:''} ${i.price>0?`<small>Profit ₹${moneyStr(prof)}${i.unit?'/'+esc(i.unit):''}</small>`:'<small>Hidden</small>'}<br><small>Stock: ${i.track_stock===0?'Not tracked':qtyStr(i.stock_qty)+' '+esc(iBase(i))+' left'}${i.unit&&i.track_stock===1?` (= ${stockSellTxt(i)})`:''}</small></span>✏️</button></div>`}).join('')||'<div class="box empty">No items yet. Tap + to add your first item.</div>'}
  ${open?`<div class="backdrop" onclick="if(event.target===this)closeEdit()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Item"><div class="sheet-head"><b>${open=='new'?'+ Add item':'✏️ Edit item'}</b><button class="sheet-close" aria-label="Close" onclick="closeEdit()">×</button></div>${open=='new'?form({id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock}):form(st.items.find(x=>x.id===open)||{id:'',name:'',price:'',cost:'',opening_qty:0,base_unit:'pcs',unit:'',pack:1,track_stock:trackStock})}</div></div>`:''}`},
 Settings(){return `<div class="box"><b>🏪 Shop</b><input id="sn" aria-label="Shop name" value="${esc(service().shop)}" placeholder="Shop name"><input id="su" aria-label="UPI ID" value="${esc(service().upi)}" placeholder="UPI ID (name@bank)"><button class="go" onclick="settings()">Save</button></div>
@@ -1110,7 +1117,7 @@ function draw(){
  $('shop').textContent=service().shop;$('mode').textContent=Store.isNative?'On phone':'Preview';
  const u=auth.user,nm=u?(u.name||String(u.email||'').split('@')[0]):'',av=nm?nm.trim()[0].toUpperCase():'👤';
  $('acct').innerHTML=`<span class="av" aria-hidden="true">${esc(av)}</span><span class="nm">${esc(nm?nm.split(' ')[0]:'Account')}</span>`;
- $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Donation:'💝',Items:'🍽️',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock'}[k]||k}</button>`).join('');
+ $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')"><span aria-hidden="true">${{Sell:'🛒',Dashboard:'📊',DailyStock:'📦',Analysis:'📈',Udhaar:'📒',Expense:'💸',Donation:'💝',Items:'🍽️',Settings:'⚙️'}[k]}</span>${{DailyStock:'Daily Stock',Items:'Menu Items'}[k]||k}</button>`).join('');
  document.body.classList.toggle('locked',!!(open||expOpen||dailyStockOpen||acctOpen||gate));
  $('sheetHost').innerHTML=acctOpen?acctSheet():'';
  renderUpdBar();
