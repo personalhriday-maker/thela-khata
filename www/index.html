@@ -70,12 +70,22 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .ico-btn svg{display:block;width:17px;height:17px}
 .ico-btn:active{transform:scale(.9);box-shadow:0 1px 3px #5b21b61c}
 .ico-btn.del{color:#d92d4b;border-color:#f4c9d2;background:linear-gradient(180deg,#fff,#fff3f5);box-shadow:0 2px 6px #d92d4b17}
-.exp-sec{display:flex;align-items:center;gap:8px;margin:16px 2px 2px;font-size:13px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#3f3a5c}
-.exp-sec i{width:10px;height:10px;border-radius:50%;background:var(--c,#5b21b6);flex:none}
-.exp-sec small{font-weight:700;color:#7b7694;font-size:12px;background:#eeeaf9;border-radius:99px;padding:1px 8px}
-.exp-sec.today{--c:#7c3aed}
-.exp-sec.evday{--c:#059669}
-.exp-sec.evmonth{--c:#4f46e5}
+.exp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 2px}
+.exp-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 4px;border-radius:15px;border:2px solid #e6e1f7;background:#fff;color:#4a5068;font-size:11px;font-weight:800;line-height:1.15;box-shadow:0 2px 8px #5b21b60f;transition:background .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .12s ease}
+.exp-tab:active{transform:scale(.97)}
+.exp-tab .et-ico{font-size:19px;line-height:1}
+.exp-tab .et-lbl{white-space:nowrap}
+.exp-tab small{font-size:10px;font-weight:800;background:#f1efff;color:#4c1d95;border-radius:99px;padding:1px 7px;min-width:20px;text-align:center}
+.exp-tab.on{color:#fff;border-color:transparent;box-shadow:0 5px 14px #5b21b62e}
+.exp-tab.on small{background:#ffffff2e;color:#fff}
+.exp-tab.today.on{background:linear-gradient(135deg,#6d28d9,#9333ea)}
+.exp-tab.evday.on{background:linear-gradient(135deg,#047857,#10b981)}
+.exp-tab.evmonth.on{background:linear-gradient(135deg,#4338ca,#6366f1)}
+.exp-gtotal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 2px;padding:9px 12px;border-radius:14px;font-size:13px;font-weight:700;color:#4a5068;border:1px solid #e7e2f6;background:#f8f6ff}
+.exp-gtotal b{font-size:17px;font-weight:800;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.exp-gtotal.today{background:#f6f2ff;border-color:#ddd0fb}
+.exp-gtotal.evday{background:#f1fbf7;border-color:#c5eeda}
+.exp-gtotal.evmonth{background:#f2f3ff;border-color:#d2d6fb}
 .ftable{margin-top:0;border:1.5px solid #ddd6f3;border-radius:16px;overflow:hidden;background:#fff}
 .ftrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:11px 14px;font-size:16px}
 .ftrow+.ftrow{border-top:1.5px solid #e6e1f7}
@@ -254,7 +264,7 @@ const plu=(u,q)=>{u=String(u||'');if(!u)return '';if(Math.abs((Number(q)||0)-1)<
 const oneU=u=>{u=String(u||'');if(/^pcs$/i.test(u))return 'pc';if(/^nos$/i.test(u))return 'no';if(/ss$/i.test(u))return u;if(/(s|x|z|ch|sh)$/i.test(u)&&u.length>2)return u.replace(/(es|s)$/i,'');return u};
 const stockSellTxt=i=>i.unit?`${stockSell(i)} ${plu(i.unit,stockSell(i))}`:'';
 const service=()=>Store.setting();
-let open=null,pick=day(),tab='Sell',cart={},pay='UPI',last=null,sellQ='',sellScroll=0,cartScroll=0,noSheetAnim=false,ed=null,expOpen=false,dateModal=false,dateView='',dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='',driveLastSig='';
+let open=null,pick=day(),tab='Sell',cart={},pay='UPI',last=null,sellQ='',sellScroll=0,cartScroll=0,noSheetAnim=false,ed=null,expOpen=false,dateModal=false,dateView='',expTab='',dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='',driveLastSig='';
 const set=()=>service();
 const sum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)),0);
 const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]*i.price):0),0);
@@ -467,9 +477,11 @@ async function expense(){
  const a=parseMoney($('amt').value);if(!(a>0))return alert('Enter the amount.');
  const what=$('what').value.trim()||'Other';
  const d=expKind==='fixed'?expDateVal():'';
- try{await Store.saveExpense({id:ed,what,amount:a,kind:expKind,freq:expKind==='fixed'?expFreq:'',date:d});ed=null;expOpen=false;dateModal=false;expDraft=null;expKind='daily';expFreq='month';draw();toast('Expense saved')}catch(e){alert('Not saved: '+(e.message||e))}
+ const tabSaved=expKind==='fixed'?(expFreq==='day'?'evday':'evmonth'):'today';
+ try{await Store.saveExpense({id:ed,what,amount:a,kind:expKind,freq:expKind==='fixed'?expFreq:'',date:d});ed=null;expOpen=false;dateModal=false;expDraft=null;expKind='daily';expFreq='month';expTab=tabSaved;draw();toast('Expense saved')}catch(e){alert('Not saved: '+(e.message||e))}
 }
-function fix(id){expDraft=null;dateModal=false;ed=id;expOpen=true;const r=id?S().expenses.find(x=>x.id==id):null;expKind=(r&&r.kind==='fixed')?'fixed':'daily';expFreq=(r&&r.freq==='day')?'day':'month';draw();if(id)scrollTo(0,0)}
+function setExpTab(k){expTab=k;draw()}
+function fix(id){expDraft=null;dateModal=false;ed=id;expOpen=true;const r=id?S().expenses.find(x=>x.id==id):null;expKind=(r&&r.kind==='fixed')?'fixed':'daily';expFreq=(r&&r.freq==='day')?'day':'month';if(r)expTab=r.kind==='fixed'?(r.freq==='day'?'evday':'evmonth'):'today';draw();if(id)scrollTo(0,0)}
 function closeExp(){expOpen=false;ed=null;dateModal=false;expDraft=null;expKind='daily';expFreq='month';draw()}
 function expSync(){if($('what'))expDraft={what:$('what').value,amt:$('amt').value,date:(expDraft&&expDraft.date)||''}}
 function sheetQuietRedraw(){const s=document.querySelector('.sheet');const top=s?s.scrollTop:0;noSheetAnim=true;draw();const s2=document.querySelector('.sheet');if(s2&&top)s2.scrollTop=top}
@@ -924,7 +936,11 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
   when=k==='today'?'Added '+fmtDate(x.date):'From '+fmtDate(x.date),
   per=k==='today'?'':k==='evday'?'per day':'per month';
   return `<div class="box exp-card ${k}">${row(`<b>${esc(x.what)}</b><br><span class="tag">${tag}</span><br><small>${when}</small>`,`${inr(x.amount)}${per?`<br><small>${per}</small>`:''}<br><button class="ico-btn" aria-label="Edit" onclick="fix('${x.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button> <button class="ico-btn del" aria-label="Delete" onclick="del('${x.id}',this,'Expenses')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`)}</div>`},
- sec=(k,label,arr)=>arr.length?`<div class="exp-sec ${k}"><i></i>${label} <small>${arr.length}</small></div>${arr.slice(0,50).map(expCard).join('')}`:'';
+ tabs=[['today','📅','Today',todayL],['evday','🔁','Every day',dayL],['evmonth','🗓️','Every month',monthL]],
+ cur=expTab||(todayL.length?'today':dayL.length?'evday':monthL.length?'evmonth':'today'),
+ curArr=(tabs.find(t=>t[0]===cur)||tabs[0])[3],
+ curLbl=cur==='today'?'Spent today':cur==='evday'?'Every day · per day':'Every month · per month',
+ curEmpty=cur==='today'?'No today expenses yet.':cur==='evday'?'No every-day expenses yet.':'No every-month expenses yet.';
  return `<div class="tile Udhaar"><span>Spent today</span><b>${inr(spentToday)}</b></div>
  ${(fixedM||fixedD)?`<div class="box"><div class="ftable">${fixedM?`<div class="ftrow ft-month"><span><i></i>Every month</span><b>${inr(fixedM)}</b></div>`:''}${fixedD?`<div class="ftrow ft-day"><span><i></i>Every day</span><b>${inr(fixedD)}</b></div>`:''}</div></div>`:''}
  ${expOpen?`<div class="backdrop" onclick="if(event.target===this)closeExp()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Expense"><div class="sheet-head"><b>${o?'✏️ Edit expense':'+ New expense'}</b><button class="sheet-close" aria-label="Close" onclick="closeExp()">×</button></div><div class="edit">`:`<button class="go" style="width:100%;margin-top:10px" onclick="fix(null)">+ Add expense</button><div class="edit" hidden>`}
@@ -936,7 +952,9 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  ${dateModal?datePickerHtml(dv):''}
  <div class="chips">${chips.map(c=>`<button onclick="$('what').value=this.textContent">${c}</button>`).join('')}</div>
  <input id="what" placeholder="Item" value="${esc(wv)}"><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹" value="${esc(av)}"><button class="go" style="width:100%" onclick="expense()">${o?'Update':'Save'}</button>${expOpen?'<button style="width:100%;margin-top:6px" onclick="closeExp()">Cancel</button>':''}</div>${expOpen?'</div></div>':''}
- ${sec('today','Today only',todayL)}${sec('evday','Every day',dayL)}${sec('evmonth','Every month',monthL)}`},
+ <div class="exp-tabs" role="tablist" aria-label="Expense type">${tabs.map(t=>`<button type="button" role="tab" aria-selected="${cur===t[0]}" class="exp-tab ${t[0]}${cur===t[0]?' on':''}" onclick="setExpTab('${t[0]}')"><span class="et-ico" aria-hidden="true">${t[1]}</span><span class="et-lbl">${t[2]}</span><small>${t[3].length}</small></button>`).join('')}</div>
+ <div class="exp-gtotal ${cur}"><span>${curLbl}</span><b>${inr(sum(curArr,x=>x.amount))}</b></div>
+ <div role="tabpanel" aria-label="${cur==='today'?'Today expenses':cur==='evday'?'Every day expenses':'Every month expenses'}">${curArr.length?curArr.slice(0,50).map(expCard).join(''):`<p class="empty">${curEmpty}</p>`}</div>`},
 Donation(){const upi=donUpi();
  const icoIg=`<svg class="don-ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f58529"/><stop offset="45%" stop-color="#dd2a7b"/><stop offset="100%" stop-color="#515bd4"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#igGrad)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="15.7" cy="8.3" r="1" fill="#fff"/></svg>`;
  const icoMail=`<svg class="don-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#5b21b6"/><path d="M3.5 6.5l8.5 6.2 8.5-6.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
