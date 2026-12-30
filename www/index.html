@@ -155,7 +155,24 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .pop{animation:pop .32s ease}
 .big,.tile b,.totalbar{animation:pop .3s ease;transform-origin:left center}
-.hl{background:#f3e8ff;border:2px solid #d8b4fe;border-radius:18px;padding:10px 14px;margin:10px 0}
+.hl{background:linear-gradient(135deg,#f3e8ff,#faf5ff);border:1.5px solid #d8b4fe;border-radius:16px;padding:10px 14px;margin:10px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hl .small{font-weight:700;color:#6b6485;flex:none}
+.hl b{font-size:19px;font-weight:800;color:#4c1d95;text-align:right;line-height:1.2}
+.hl.win{background:linear-gradient(135deg,#ecfdf5,#f0fdf4);border-color:#a7f3d0}
+.hl.win b{color:#047857}
+.hl.loss{background:linear-gradient(135deg,#fef2f2,#fff5f5);border-color:#fecaca}
+.hl.loss b{color:#b91c1c}
+.form-sec{background:#faf9ff;border:1px solid #e7e2f6;border-radius:18px;padding:12px 12px 6px;margin:10px 0 0}
+.form-sec>.fs-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#4c1d95;margin:0 0 9px}
+.form-sec>.fs-title i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#5b21b6,#9333ea);flex:none}
+.form-sec label{display:block;margin:0 0 8px}
+.form-sec .two label{margin-bottom:8px}
+.form-sec .chips{margin:2px 0 8px}
+.form-sec p.small{margin:0 0 8px}
+.form-sec .seg{margin:0 0 8px}
+.item-actions{position:sticky;bottom:-1px;z-index:3;background:linear-gradient(180deg,#ffffff00,#fff 22%);padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px));margin-top:4px;display:flex;gap:8px;align-items:center}
+.item-actions .go{flex:1;width:auto;padding:12px}
+.item-actions .del{width:auto;flex:none;margin-top:0;padding:12px 13px;font-size:15px;border-radius:14px}
 .pl-title{font-size:18px;font-weight:800;margin:0 0 6px;padding-left:10px;border-left:4px solid var(--blue);line-height:1.2}
 .pl-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #e7e2f6;font-size:16px}
 .pl-line:last-of-type{border-bottom:0}
@@ -252,11 +269,12 @@ input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px #5b21b622}
 .confirm-btns button{flex:1;padding:12px 0;font-size:17px;font-weight:700;border-radius:14px;color:#fff;border:0}
 .confirm-yes{background:#d92d4b}
 .confirm-no{background:#087f5b}
-.img-pick{display:flex;align-items:center;gap:12px;background:#f8f9fd;border:1px solid #e6e8f2;border-radius:14px;padding:10px;margin:8px 0}
-.img-pick img,.img-pick .img-ph{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;background:#eef0f7;display:grid;place-items:center;font-size:26px}
+.img-pick{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#f6f2ff,#faf8ff);border:1.5px solid #ddd0fb;border-radius:16px;padding:10px 12px;margin:4px 0 10px}
+.img-pick img,.img-pick .img-ph{width:62px;height:62px;border-radius:14px;object-fit:cover;flex:none;background:#f1ecff;display:grid;place-items:center;font-size:28px;border:1.5px solid #e2d8fb;box-shadow:0 3px 8px #5b21b614}
 .img-pick .img-acts{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.img-pick .img-btn{display:inline-block;padding:8px 12px;border-radius:12px;border:2px solid #d7daea;background:#fff;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
-.img-pick .img-rm{padding:8px 10px;font-size:13px;border-radius:12px;color:var(--red);border-color:#f3c6ce;background:#fff5f7}
+.img-pick .img-btn{display:inline-block;padding:9px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#5b21b6,#9333ea);font-weight:700;font-size:14px;cursor:pointer;color:#fff;box-shadow:0 3px 10px #5b21b633}
+.img-pick .img-rm{padding:8px 11px;font-size:13px;border-radius:12px;color:var(--red);border:1.5px solid #f3c6ce;background:#fff5f7}
+.img-pick .img-note{flex-basis:100%;margin:0;font-size:12px;font-weight:600;color:#7b7694}
 @media (prefers-reduced-motion:reduce){.big,.tile b,.totalbar,.pop,.sheet,.backdrop,.gate-card,.brand,.dots.bad{animation:none}#toast{transition:none}.dots i{transition:none}}
 </style></head><body>
 <header><h1 id="shop"></h1><div class="hright"><button id="acct" onclick="acctOpen=true;draw()" aria-label="Account and app lock"></button><span id="mode"></span></div></header>
@@ -603,8 +621,8 @@ function profitHint(id){
  if($('cl'+id))$('cl'+id).textContent='for 1 '+oneU(uLabel);
  if($('ul'+id))$('ul'+id).textContent=s||'sold unit';
  if($('bl'+id))$('bl'+id).textContent=base;
- if(isNaN(p)||isNaN(c)||p<0||c<0){el.textContent='—';return}
- const d=p-c;
+ if(isNaN(p)||isNaN(c)||p<0||c<0){el.textContent='—';const h0=el.closest('.hl');if(h0)h0.classList.remove('win','loss');return}
+ const d=p-c,h1=el.closest('.hl');if(h1){h1.classList.toggle('win',d>0);h1.classList.toggle('loss',d<0)}
  el.textContent=inr(d)+' per '+oneU(uLabel)+(c>0?' ('+Math.round(d/c*100)+'% on cost)':'');
 }
 const at=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x},fmt=(x,o)=>x.toLocaleDateString('en-IN',o);
@@ -1014,27 +1032,34 @@ Items(){const st=S();
     <div class="img-acts">
      <label class="img-btn">📷 ${img?'Change photo':'Add photo'}<input type="file" accept="image/*" style="display:none" onchange="photo('${i.id}',this)"></label>
      <button type="button" id="imgrm${i.id}" class="img-rm" style="${img?'':'display:none'}" onclick="clearItemImg('${i.id}')">Remove</button>
+     <p class="img-note">A square photo looks best on the Sell screen.</p>
     </div>
    </div>
-   <label>Item name<input id="n${i.id}" value="${esc(i.name)}" placeholder="e.g. Chai, Momo, Chicken roll" oninput="profitHint('${i.id}')"></label>
-   <label>Sold in (leave empty to sell by stock unit)<span class="unit-wrap"><input id="v${i.id}" value="${esc(unit)}" placeholder="e.g. plate, packet - or leave empty" autocomplete="off" oninput="unitSuggest('${i.id}');profitHint('${i.id}')" onfocus="unitSuggest('${i.id}')" onblur="setTimeout(hideUnitSug,160)"><span id="unitSug" class="sug" hidden></span></span></label>
-   <div class="two">
-    <label>Sell price ₹ <small id="pl${i.id}">for 1 ${esc(oneU(sell))}</small><input id="p${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(i.price)):''}" oninput="profitHint('${i.id}')"></label>
-    <label>Cost price ₹ <small id="cl${i.id}">for 1 ${esc(oneU(sell))}</small><input id="c${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(dispCost)):''}" oninput="profitHint('${i.id}')"></label>
+   <div class="form-sec"><div class="fs-title"><i></i>Item details</div>
+    <label>Item name<input id="n${i.id}" value="${esc(i.name)}" placeholder="e.g. Chai, Momo, Chicken roll" oninput="profitHint('${i.id}')"></label>
+    <label>Sold in <small>leave empty to sell by stock unit</small><span class="unit-wrap"><input id="v${i.id}" value="${esc(unit)}" placeholder="e.g. plate, packet - or leave empty" autocomplete="off" oninput="unitSuggest('${i.id}');profitHint('${i.id}')" onfocus="unitSuggest('${i.id}')" onblur="setTimeout(hideUnitSug,160)"><span id="unitSug" class="sug" hidden></span></span></label>
    </div>
-   <div class="seg" aria-label="Record in stock">
-    <button type="button" data-ts="yes" class="${ts===1?'on':''}" onclick="setTrackStock('${i.id}','yes')">✅ Record in stock</button>
-    <button type="button" data-ts="no" class="${ts===0?'on':''}" onclick="setTrackStock('${i.id}','no')">🚫 Don't record</button>
+   <div class="form-sec"><div class="fs-title"><i></i>Price &amp; profit</div>
+    <div class="two">
+     <label>Sell price ₹ <small id="pl${i.id}">for 1 ${esc(oneU(sell))}</small><input id="p${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(i.price)):''}" oninput="profitHint('${i.id}')"></label>
+     <label>Cost price ₹ <small id="cl${i.id}">for 1 ${esc(oneU(sell))}</small><input id="c${i.id}" type="number" inputmode="decimal" step="any" value="${i.id?esc(numInput(dispCost)):''}" oninput="profitHint('${i.id}')"></label>
+    </div>
+    <div class="hl${i.id?(profitUnit(i)>0?' win':profitUnit(i)<0?' loss':''):''}"><span class="small">Live profit</span><b id="pf${i.id}">${i.id?profitHintText(i):'—'}</b></div>
    </div>
-   <div id="tsf${i.id}" style="${ts===1?'':'display:none'}">
-    <label>Stock counted in (pcs / nos / cups)<input id="u${i.id}" value="${esc(base)}" placeholder="pcs" oninput="profitHint('${i.id}')"></label>
-    <div class="chips">${['pcs','nos','kg','g','ltr','ml','cups'].map(x=>`<button type="button" onclick="$('u${i.id}').value='${x}';profitHint('${i.id}')">${x}</button>`).join('')}</div>
-    <label>1 <span id="ul${i.id}">${esc(unit||'sold unit')}</span> = how many <span id="bl${i.id}">${esc(base)}</span>?<input id="k${i.id}" type="number" inputmode="decimal" step="any" min="0" value="${unit?esc(qtyStr(pack)):''}" placeholder="e.g. 6" oninput="profitHint('${i.id}')"></label>
-    <p class="small">Momo: stock in <b>pcs</b>, sold in <b>plate</b>, 1 plate = 6 pcs.<br>Chai: stock in <b>cups</b>, leave "Sold in" empty.</p>
+   <div class="form-sec"><div class="fs-title"><i></i>Stock</div>
+    <div class="seg" aria-label="Record in stock">
+     <button type="button" data-ts="yes" class="${ts===1?'on':''}" onclick="setTrackStock('${i.id}','yes')">✅ Record in stock</button>
+     <button type="button" data-ts="no" class="${ts===0?'on':''}" onclick="setTrackStock('${i.id}','no')">🚫 Don't record</button>
+    </div>
+    <div id="tsf${i.id}" style="${ts===1?'':'display:none'}">
+     <label>Stock counted in (pcs / nos / cups)<input id="u${i.id}" value="${esc(base)}" placeholder="pcs" oninput="profitHint('${i.id}')"></label>
+     <div class="chips">${['pcs','nos','kg','g','ltr','ml','cups'].map(x=>`<button type="button" onclick="$('u${i.id}').value='${x}';profitHint('${i.id}')">${x}</button>`).join('')}</div>
+     <label>1 <span id="ul${i.id}">${esc(unit||'sold unit')}</span> = how many <span id="bl${i.id}">${esc(base)}</span>?<input id="k${i.id}" type="number" inputmode="decimal" step="any" min="0" value="${unit?esc(qtyStr(pack)):''}" placeholder="e.g. 6" oninput="profitHint('${i.id}')"></label>
+     <p class="small">Momo: stock in <b>pcs</b>, sold in <b>plate</b>, 1 plate = 6 pcs.<br>Chai: stock in <b>cups</b>, leave "Sold in" empty.</p>
+    </div>
    </div>
-   <div class="hl"><span class="small">Live profit</span><br><b id="pf${i.id}">${i.id?profitHintText(i):'—'}</b></div>
-   <button class="go" onclick="item('${i.id}')">Save</button>
-   ${i.id?`<button class="del" onclick="del('${i.id}',this)">🗑️ Delete</button>`:''}
+   <div class="item-actions"><button class="go" onclick="item('${i.id}')">Save</button>
+   ${i.id?`<button class="del" onclick="del('${i.id}',this)">🗑️ Delete</button>`:''}</div>
   </div>`};
  const iq=itemsQ.trim().toLowerCase(),sorted=st.items.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{sensitivity:'base'})),shownCount=sorted.filter(i=>!iq||String(i.name||'').toLowerCase().includes(iq)).length;
  return `<div class="items-top"><div class="items-head"><b>🍽️ Menu Items <span class="icount" id="itemsCount">${iq?shownCount+' of '+sorted.length:String(sorted.length)}</span></b><button class="plus" aria-label="Add item" onclick="edit('new')">${open=='new'?'×':'+'}</button></div>
