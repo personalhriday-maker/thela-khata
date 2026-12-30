@@ -76,7 +76,7 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .exp-sec.today{--c:#7c3aed}
 .exp-sec.evday{--c:#059669}
 .exp-sec.evmonth{--c:#4f46e5}
-.ftable{margin-top:10px;border:1.5px solid #ddd6f3;border-radius:16px;overflow:hidden;background:#fff}
+.ftable{margin-top:0;border:1.5px solid #ddd6f3;border-radius:16px;overflow:hidden;background:#fff}
 .ftrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:11px 14px;font-size:16px}
 .ftrow+.ftrow{border-top:1.5px solid #e6e1f7}
 .ftrow.ft-month{background:#f6f4ff}
@@ -926,7 +926,7 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
   return `<div class="box exp-card ${k}">${row(`<b>${esc(x.what)}</b><br><span class="tag">${tag}</span><br><small>${when}</small>`,`${inr(x.amount)}${per?`<br><small>${per}</small>`:''}<br><button class="ico-btn" aria-label="Edit" onclick="fix('${x.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button> <button class="ico-btn del" aria-label="Delete" onclick="del('${x.id}',this,'Expenses')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`)}</div>`},
  sec=(k,label,arr)=>arr.length?`<div class="exp-sec ${k}"><i></i>${label} <small>${arr.length}</small></div>${arr.slice(0,50).map(expCard).join('')}`:'';
  return `<div class="tile Udhaar"><span>Spent today</span><b>${inr(spentToday)}</b></div>
- ${(fixedM||fixedD)?`<div class="box"><b>🔁 Fixed expenses that repeat</b><div class="ftable">${fixedM?`<div class="ftrow ft-month"><span><i></i>Every month</span><b>${inr(fixedM)}</b></div>`:''}${fixedD?`<div class="ftrow ft-day"><span><i></i>Every day</span><b>${inr(fixedD)}</b></div>`:''}</div></div>`:''}
+ ${(fixedM||fixedD)?`<div class="box"><div class="ftable">${fixedM?`<div class="ftrow ft-month"><span><i></i>Every month</span><b>${inr(fixedM)}</b></div>`:''}${fixedD?`<div class="ftrow ft-day"><span><i></i>Every day</span><b>${inr(fixedD)}</b></div>`:''}</div></div>`:''}
  ${expOpen?`<div class="backdrop" onclick="if(event.target===this)closeExp()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Expense"><div class="sheet-head"><b>${o?'✏️ Edit expense':'+ New expense'}</b><button class="sheet-close" aria-label="Close" onclick="closeExp()">×</button></div><div class="edit">`:`<button class="go" style="width:100%;margin-top:10px" onclick="fix(null)">+ Add expense</button><div class="edit" hidden>`}
  <div class="seg">${[['daily','📅 Today expense'],['fixed','🔁 Fixed expense']].map(a=>`<button class="${expKind===a[0]?'on':''}" onclick="setExpKind('${a[0]}')">${a[1]}</button>`).join('')}</div>
  <p class="small">${expKind==='fixed'?'Fixed expenses are entered once and added automatically.':'Today expense is added to today’s spending, like milk or gas.'}</p>
