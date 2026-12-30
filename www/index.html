@@ -55,6 +55,17 @@ input{width:100%;margin:4px 0;min-width:0}.go{background:var(--blue);border-colo
 .seg-freq button.on[data-freq="month"]{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#4f46e5}
 .seg-freq button.on[data-freq="day"]{background:linear-gradient(135deg,#047857,#10b981);border-color:#059669}
 .freq-info{background:#f8f6ff;border:1px solid #e7e2f6;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.4;color:#4a5068;margin:0 0 8px}
+.exp-card{border-left:6px solid var(--c,#5b21b6)}
+.exp-card.today{--c:#7c3aed}
+.exp-card.evday{--c:#059669;background:linear-gradient(135deg,#f3fdf8,#fff)}
+.exp-card.evmonth{--c:#4f46e5;background:linear-gradient(135deg,#f4f3ff,#fff)}
+.exp-card .tag{font-size:13px;font-weight:700;padding:2px 10px;margin:2px 0}
+.exp-sec{display:flex;align-items:center;gap:8px;margin:16px 2px 2px;font-size:13px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#3f3a5c}
+.exp-sec i{width:10px;height:10px;border-radius:50%;background:var(--c,#5b21b6);flex:none}
+.exp-sec small{font-weight:700;color:#7b7694;font-size:12px;background:#eeeaf9;border-radius:99px;padding:1px 8px}
+.exp-sec.today{--c:#7c3aed}
+.exp-sec.evday{--c:#059669}
+.exp-sec.evmonth{--c:#4f46e5}
 .date-field{margin:2px 0 8px}
 .date-field .df-cap{display:block;font-size:13px;font-weight:700;color:#5b607a;margin:0 0 5px 2px}
 .date-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:linear-gradient(135deg,#faf7ff,#f3efff);border:2px solid #d8b4fe;border-radius:16px;padding:10px 12px;box-shadow:0 3px 10px #5b21b616;transition:border-color .15s,box-shadow .15s}
@@ -887,8 +898,15 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  const spentToday=sum(Store.expensesIn(day(),day()),x=>x.amount);
  const fixedM=sum(st.expenses.filter(x=>x.kind==='fixed'&&x.freq==='month'),x=>x.amount),fixedD=sum(st.expenses.filter(x=>x.kind==='fixed'&&x.freq==='day'),x=>x.amount);
  const chips=expKind==='fixed'?['🏪 Shop rent','👷 Helper salary','🚚 Transport','📱 Mobile/Recharge']:['🥛 Milk','🔥 Gas','🛢️ Oil','🥔 Vegetables','🌾 Flour'];
+ const todayL=list.filter(x=>x.kind!=='fixed'),dayL=list.filter(x=>x.kind==='fixed'&&x.freq==='day'),monthL=list.filter(x=>x.kind==='fixed'&&x.freq==='month'),
+ expCard=x=>{const k=x.kind!=='fixed'?'today':(x.freq==='day'?'evday':'evmonth'),
+  tag=k==='today'?'📅 Today only':k==='evday'?'🔁 Every day':'🗓️ Every month',
+  when=k==='today'?'Added '+fmtDate(x.date):'From '+fmtDate(x.date),
+  per=k==='today'?'':k==='evday'?'per day':'per month';
+  return `<div class="box exp-card ${k}">${row(`<b>${esc(x.what)}</b><br><span class="tag">${tag}</span><br><small>${when}</small>`,`${inr(x.amount)}${per?`<br><small>${per}</small>`:''}<br><button aria-label="Edit" onclick="fix('${x.id}')">✏️</button> <button aria-label="Delete" onclick="del('${x.id}',this,'Expenses')">🗑️</button>`)}</div>`},
+ sec=(k,label,arr)=>arr.length?`<div class="exp-sec ${k}"><i></i>${label} <small>${arr.length}</small></div>${arr.slice(0,50).map(expCard).join('')}`:'';
  return `<div class="tile Udhaar"><span>Spent today</span><b>${inr(spentToday)}</b></div>
- ${(fixedM||fixedD)?`<div class="box"><b>🔁 Fixed expenses that repeat</b>${fixedM?row('Every month',inr(fixedM)):''}${fixedD?row('Every day',inr(fixedD)):''}<p class="small">These are added by themselves in Dashboard and Analysis. Tap ✏️ or 🗑️ below to change them.</p></div>`:''}
+ ${(fixedM||fixedD)?`<div class="box"><b>🔁 Fixed expenses that repeat</b>${fixedM?row('Every month',inr(fixedM)):''}${fixedD?row('Every day',inr(fixedD)):''}</div>`:''}
  ${expOpen?`<div class="backdrop" onclick="if(event.target===this)closeExp()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Expense"><div class="sheet-head"><b>${o?'✏️ Edit expense':'+ New expense'}</b><button class="sheet-close" aria-label="Close" onclick="closeExp()">×</button></div><div class="edit">`:`<button class="go" style="width:100%;margin-top:10px" onclick="fix(null)">+ Add expense</button><div class="edit" hidden>`}
  <div class="seg">${[['daily','📅 Today expense'],['fixed','🔁 Fixed expense']].map(a=>`<button class="${expKind===a[0]?'on':''}" onclick="setExpKind('${a[0]}')">${a[1]}</button>`).join('')}</div>
  <p class="small">${expKind==='fixed'?'Fixed expenses are entered once and added automatically.':'Today expense is added to today’s spending, like milk or gas.'}</p>
@@ -898,7 +916,7 @@ Expense(){const st=S(),o=ed?st.expenses.find(x=>x.id==ed):null,
  ${dateModal?datePickerHtml(dv):''}
  <div class="chips">${chips.map(c=>`<button onclick="$('what').value=this.textContent">${c}</button>`).join('')}</div>
  <input id="what" placeholder="Item" value="${esc(wv)}"><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹" value="${esc(av)}"><button class="go" style="width:100%" onclick="expense()">${o?'Update':'Save'}</button>${expOpen?'<button style="width:100%;margin-top:6px" onclick="closeExp()">Cancel</button>':''}</div>${expOpen?'</div></div>':''}
- ${list.slice(0,50).map(x=>`<div class="box">${row(`<b>${esc(x.what)}</b><br>${x.kind==='fixed'?`<span class="tag UPI">🔁 Fixed · ${x.freq==='day'?'every day':'every month'}</span>`:'<span class="tag today">📅 Today</span>'}<br><small>${x.kind==='fixed'?'From '+fmtDate(x.date):fmtDate(x.date)}</small>`,`${inr(x.amount)}${x.kind==='fixed'?`<br><small>${x.freq==='day'?'per day':'per month'}</small>`:''}<br><button aria-label="Edit" onclick="fix('${x.id}')">✏️</button> <button aria-label="Delete" onclick="del('${x.id}',this,'Expenses')">🗑️</button>`)}</div>`).join('')}`},
+ ${sec('today','Today only',todayL)}${sec('evday','Every day',dayL)}${sec('evmonth','Every month',monthL)}`},
 Donation(){const upi=donUpi();
  const icoIg=`<svg class="don-ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f58529"/><stop offset="45%" stop-color="#dd2a7b"/><stop offset="100%" stop-color="#515bd4"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#igGrad)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="15.7" cy="8.3" r="1" fill="#fff"/></svg>`;
  const icoMail=`<svg class="don-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#5b21b6"/><path d="M3.5 6.5l8.5 6.2 8.5-6.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
