@@ -253,15 +253,35 @@ input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px #5b21b622}
 .don-qrwrap .qrbox img,.don-qrwrap .qrbox canvas{max-width:100%!important;height:auto!important;display:block}
 @media (max-width:460px){.don-row{flex-direction:column;align-items:flex-start;gap:3px}.don-val{text-align:left;width:100%}}
 @media (min-width:720px){.don-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.don-cols .box{margin-bottom:0}}
-.ds-hist{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e5f1;display:flex;flex-direction:column;gap:6px}
-.ds-ent{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px;background:#f8f9fd;border:1px solid #e6e8f2;border-radius:12px;padding:7px 10px;font-size:14px}
-.ds-ent button{padding:5px 10px;font-size:13px;border-radius:10px}
-.ds-sum{background:linear-gradient(135deg,#f3e8ff,#faf5ff);border:1px solid #d8b4fe;border-radius:20px;padding:14px 16px;margin-bottom:10px}
-.ds-sum .ds-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
-.ds-sum .ds-lbl{font-size:14px;font-weight:700;color:#4c1d95}
-.ds-sum .ds-val{font-size:30px;font-weight:800;color:var(--ink);letter-spacing:-.5px;line-height:1.1}
-.ds-sum .ds-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin-top:8px;padding-top:8px;border-top:1px dashed #d8b4fe;font-size:13px;color:#4a5068;font-weight:600}
-.ds-sum .ds-date{background:#fff;border:1px solid #d8b4fe;color:#4c1d95;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.ds-sum{background:linear-gradient(135deg,#f3e8ff,#faf5ff);border:1px solid #d8b4fe;border-radius:16px;padding:10px 13px;margin-bottom:8px}
+.ds-sum .ds-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}
+.ds-sum .ds-lbl{font-size:13px;font-weight:700;color:#4c1d95}
+.ds-sum .ds-val{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-.4px;line-height:1.1}
+.ds-sum .ds-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;margin-top:6px;padding-top:6px;border-top:1px dashed #d8b4fe;font-size:12px;color:#4a5068;font-weight:600}
+.ds-sum .ds-date{background:#fff;border:1px solid #d8b4fe;color:#4c1d95;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.ds-bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:6;background:#f4f5fb;padding:2px 0 6px;margin-bottom:2px;border-radius:0 0 14px 14px}
+.ds-barhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;font-size:13px;font-weight:800;color:#3b3558}
+.ds-barhead .icount{font-size:11.5px;font-weight:800;color:#4c1d95;background:#ede9fe;border:1px solid #ddd0fb;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.ds-search{margin-bottom:0;padding:2px 5px 2px 10px;border-radius:14px;box-shadow:0 2px 8px #5b21b614}
+.ds-search input{padding:7px 2px;font-size:15px}
+.ds-search button{padding:6px 10px;border-radius:9px}
+.ds-item{padding:8px 10px;margin-top:6px;border-radius:14px;box-shadow:0 2px 8px #5b21b60d}
+.ds-rowo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ds-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ds-name{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.ds-stock{font-size:12.5px;font-weight:700;line-height:1.3}
+.ds-cost{font-size:11.5px;font-weight:600;color:#6b6485;line-height:1.35}
+.ds-acts{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.ds-add{padding:6px 10px;font-size:12.5px;font-weight:800;border-radius:10px;line-height:1.2;background:linear-gradient(135deg,#5b21b6,#9333ea);color:#fff;border:0;box-shadow:0 2px 8px #5b21b633;white-space:nowrap}
+.ds-add:active{transform:scale(.95)}
+.ds-histbtn{padding:4px 8px;font-size:11px;font-weight:800;border-radius:9px;line-height:1.2;border:1.5px solid #ddd6f3;background:#f7f4ff;color:#4c1d95;white-space:nowrap}
+.ds-histbtn:active{transform:scale(.95)}
+.ds-hist{margin-top:6px;padding-top:6px;border-top:1px dashed #e2e5f1;display:flex;flex-direction:column;gap:4px}
+.ds-ht{font-size:11px;font-weight:700;color:#7b7694;text-transform:uppercase;letter-spacing:.4px}
+.ds-ent{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;background:#f8f9fd;border:1px solid #e6e8f2;border-radius:10px;padding:5px 8px;font-size:12.5px;line-height:1.3}
+.ds-ent small{font-size:11px}
+.ds-ent button{padding:4px 8px;font-size:11.5px;border-radius:8px;min-width:0}
+.ds-empty{margin:8px 0 0;text-align:center}
 .confirm-bg{position:fixed;inset:0;background:#171a2b99;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .15s ease}
 .confirm-card{background:#fff;width:100%;max-width:340px;border-radius:22px;padding:20px 18px;text-align:center;box-shadow:0 16px 40px #171a2b40;animation:pop .2s ease}
 .confirm-card b{display:block;font-size:19px;margin-bottom:16px}
@@ -301,7 +321,7 @@ const plu=(u,q)=>{u=String(u||'');if(!u)return '';if(Math.abs((Number(q)||0)-1)<
 const oneU=u=>{u=String(u||'');if(/^pcs$/i.test(u))return 'pc';if(/^nos$/i.test(u))return 'no';if(/ss$/i.test(u))return u;if(/(s|x|z|ch|sh)$/i.test(u)&&u.length>2)return u.replace(/(es|s)$/i,'');return u};
 const stockSellTxt=i=>i.unit?`${stockSell(i)} ${plu(i.unit,stockSell(i))}`:'';
 const service=()=>Store.setting();
-let open=null,pick=day(),tab='Sell',cart={},pay='UPI',last=null,sellQ='',sellScroll=0,cartScroll=0,noSheetAnim=false,noDateAnim=false,ed=null,expOpen=false,dateModal=false,dateView='',expTab='',expSugList=[],expExpand={},itemsQ='',dailyStockOpen=null,backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='',driveLastSig='';
+let open=null,pick=day(),tab='Sell',cart={},pay='UPI',last=null,sellQ='',sellScroll=0,cartScroll=0,noSheetAnim=false,noDateAnim=false,ed=null,expOpen=false,dateModal=false,dateView='',dateFor='exp',expTab='',expSugList=[],expExpand={},itemsQ='',dailyStockOpen=null,dsQ='',dsHist={},backupMsg='',anaTab='week',anaOffset=0,expKind='daily',expFreq='month',expDraft=null,trackStock=1,acctOpen=false,newItemImg=null,drive={on:false,email:'',name:'',last:0},driveBusy=false,driveRestoreBusy=false,driveMsg='',driveT=null,driveTok='',driveLastSig='';
 const set=()=>service();
 const sum=(a,f)=>a.reduce((t,x)=>t+Number(f(x)),0);
 const totalPaise=()=>S().items.reduce((t,i)=>t+(cart[i.id]?Math.round(cart[i.id]*i.price):0),0);
@@ -491,7 +511,9 @@ function acctSheet(){
  <p class="small" style="text-align:center;margin-top:10px">Everything works offline. Your data stays on this phone.</p></div></div>`;
 }
 function itemsSearch(v){itemsQ=v;const q=v.trim().toLowerCase(),cards=[...document.querySelectorAll('#itemsList .item-card')];let n=0;cards.forEach(c=>{const m=!q||c.dataset.name.includes(q);c.style.display=m?'':'none';if(m)n++});const cnt=$('itemsCount');if(cnt)cnt.textContent=q?n+' of '+cards.length:String(cards.length);const c=$('itemsClear');if(c)c.style.display=v?'':'none';const em=$('itemsEmpty');if(em){em.style.display=n?'none':'';em.textContent=cards.length?'No items match "'+v.trim()+'".':'No items yet. Tap + to add your first item.'}}
-function go(t){tab=t;last=null;if(t==='Sell'){sellQ='';sellScroll=0;cartScroll=0}if(t==='Items'){itemsQ=''}draw();scrollTo(0,0)}
+function dsSearch(v){dsQ=v;const q=v.trim().toLowerCase(),cards=[...document.querySelectorAll('#dsList .ds-item')];let n=0;cards.forEach(c=>{const m=!q||c.dataset.name.includes(q);c.style.display=m?'':'none';if(m)n++});const cnt=$('dsCount');if(cnt)cnt.textContent=q?n+' of '+cards.length+' items':'items '+cards.length;const c=$('dsClear');if(c)c.style.display=v?'':'none';const em=$('dsEmpty');if(em){if(!n&&cards.length)em.textContent='No items match "'+v.trim()+'".';em.style.display=n?'none':''}}
+function toggleDsHist(id){dsHist[id]=!dsHist[id];draw()}
+function go(t){tab=t;last=null;if(t==='Sell'){sellQ='';sellScroll=0;cartScroll=0}if(t==='Items'){itemsQ=''}if(t==='DailyStock'){dsQ=''}draw();scrollTo(0,0)}
 /* ---------- donation page ---------- */
 const donUpi=()=>String(DEV.upi||'').trim();
 function copyUpi(){const v=donUpi();if(!v)return;const done=()=>toast('UPI ID copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done).catch(()=>alert('Copy failed. Long-press the UPI ID to copy.'));else alert('Long-press the UPI ID to copy.')}
@@ -535,19 +557,21 @@ function hideUnitSug(){const box=$('unitSug');if(box)box.hidden=true}
 function setExpKind(k){expSync();expKind=k;dateModal=false;sheetQuietRedraw()}
 function setExpFreq(f){expSync();expFreq=f;sheetQuietRedraw()}
 function expDateVal(){const draft=expDraft||{},o=ed?S().expenses.find(x=>x.id==ed):null;return (draft.date&&expKind==='fixed')?draft.date:((o&&o.kind==='fixed'&&expKind==='fixed')?o.date:day())}
-function openDatePicker(){expSync();dateModal=true;const dv=String(expDateVal()||day());dateView=/^\d{4}-\d{2}/.test(dv)?dv.slice(0,7):day().slice(0,7);sheetQuietRedraw()}
+function openDatePicker(){dateFor='exp';expSync();dateModal=true;const dv=String(expDateVal()||day());dateView=/^\d{4}-\d{2}/.test(dv)?dv.slice(0,7):day().slice(0,7);sheetQuietRedraw()}
+function openDailyStockDate(){if(!dailyStockOpen)return;const q=$('dsq'),c=$('dsc');if(q)dailyStockOpen.qty=q.value;if(c)dailyStockOpen.cost=c.value;dateFor='ds';dateModal=true;const dv=String(dailyStockOpen.date||day());dateView=/^\d{4}-\d{2}/.test(dv)?dv.slice(0,7):day().slice(0,7);sheetQuietRedraw()}
 function closeDatePicker(){dateModal=false;sheetQuietRedraw()}
-function dateMoveMonth(n){const p=(dateView||day().slice(0,7)).split('-').map(Number);const d=new Date(p[0],p[1]-1+n,1);dateView=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');noDateAnim=true;sheetQuietRedraw()}
+function dateMoveMonth(n){const cur=day().slice(0,7),p=(dateView||cur).split('-').map(Number),d=new Date(p[0],p[1]-1+n,1),nv=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(dateFor==='ds'&&nv>cur)return;dateView=nv;noDateAnim=true;sheetQuietRedraw()}
+function pickDate(d){if(!d)d=day();if(dateFor==='ds'){if(dailyStockOpen)dailyStockOpen.date=d>day()?day():d;dateModal=false;sheetQuietRedraw();return}pickExpDate(d)}
 function pickExpDate(d){if(!d)d=day();expSync();expDraft={...(expDraft||{}),date:d};dateModal=false;sheetQuietRedraw()}
-function datePickerHtml(dv){
- const today=day(),view=dateView||today.slice(0,7),[y,m]=view.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=first.getDay();
- const pad=n=>String(n).padStart(2,'0');
+function datePickerHtml(dv,o){
+ const mode=o&&o.mode==='ds'?'ds':'exp',today=day(),curV=today.slice(0,7),view=dateView||curV,[y,m]=view.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=first.getDay();
+ const pad=n=>String(n).padStart(2,'0'),nextOff=mode==='ds'&&view>=curV;
  let cells='';for(let i=0;i<lead;i++)cells+='<span class="dempty"></span>';
- for(let d=1;d<=days;d++){const k=view+'-'+pad(d),sun=new Date(y,m-1,d).getDay()===0;cells+=`<button type="button" class="${sun?'sun ':''}${k===dv?'on':''}${k===today?' today':''}" aria-label="${fmt(new Date(y,m-1,d),{day:'numeric',month:'long',year:'numeric'})}${sun?', Sunday':''}" ${k===dv?'aria-current="date"':''} onclick="pickExpDate('${k}')">${d}</button>`}
- return `<div class="date-mask" onclick="if(event.target===this)closeDatePicker()"><div class="date-card" role="dialog" aria-modal="true" aria-label="Choose starting date">
-  <div class="date-head"><button type="button" class="date-nav" aria-label="Previous month" onclick="dateMoveMonth(-1)">‹</button><b>${fmt(first,{month:'long',year:'numeric'})}</b><button type="button" class="date-nav" aria-label="Next month" onclick="dateMoveMonth(1)">›</button></div>
+ for(let d=1;d<=days;d++){const k=view+'-'+pad(d),sun=new Date(y,m-1,d).getDay()===0,fut=mode==='ds'&&k>today;cells+=`<button type="button" class="${sun?'sun ':''}${k===dv?'on':''}${k===today?' today':''}" aria-label="${fmt(new Date(y,m-1,d),{day:'numeric',month:'long',year:'numeric'})}${sun?', Sunday':''}" ${k===dv?'aria-current="date"':''} ${fut?'disabled':''} onclick="pickDate('${k}')">${d}</button>`}
+ return `<div class="date-mask" onclick="if(event.target===this)closeDatePicker()"><div class="date-card" role="dialog" aria-modal="true" aria-label="${mode==='ds'?'Choose stock date':'Choose starting date'}">
+  <div class="date-head"><button type="button" class="date-nav" aria-label="Previous month" onclick="dateMoveMonth(-1)">‹</button><b>${fmt(first,{month:'long',year:'numeric'})}</b><button type="button" class="date-nav" aria-label="Next month" ${nextOff?'disabled':''} onclick="dateMoveMonth(1)">›</button></div>
   <div class="date-grid">${['S','M','T','W','T','F','S'].map((w,i)=>`<span class="dw${i===0?' sun':''}">${w}</span>`).join('')}${cells}</div>
-  <div class="date-foot"><button type="button" class="go" onclick="pickExpDate('${today}')">Today</button><button type="button" class="ghost" onclick="closeDatePicker()">Close</button></div>
+  <div class="date-foot"><button type="button" class="go" onclick="pickDate('${today}')">Today</button><button type="button" class="ghost" onclick="closeDatePicker()">Close</button></div>
  </div></div>`}
 function expDateField(dv){
  const d=at(dv,0),sub=dv===day()?'Today':fmt(d,{weekday:'long'});
@@ -822,26 +846,26 @@ setInterval(driveDailyCheck,30*60*1000);
 
 /* ---------- simple daily stock ---------- */
 /* ---------- daily stock panel ---------- */
-function openDailyStock(itemId,moveId){dailyStockOpen={itemId,moveId:moveId||null};draw()}
-function closeDailyStock(){dailyStockOpen=null;draw()}
+function openDailyStock(itemId,moveId){dailyStockOpen={itemId,moveId:moveId||null,qty:'',cost:'',date:''};dateModal=false;draw()}
+function closeDailyStock(){dailyStockOpen=null;dateModal=false;draw()}
 function saveDailyStock(){
  if(!dailyStockOpen)return;
  const {itemId,moveId}=dailyStockOpen;
- const q=parseQty($('dsq').value),c=parseMoney($('dsc').value),d=$('dsd').value||day();
+ const q=parseQty($('dsq').value),c=parseMoney($('dsc').value),sd=dailyStockOpen.date||day(),d=sd>day()?day():sd;
  if(!(q>0))return alert('Enter stock quantity.');
  if(isNaN(c)||c<0)return alert('Enter purchase cost.');
  const p=moveId?Store.updateStockMove(moveId,q,c,d):Store.addStock(itemId,q,c,d);
- p.then(()=>{dailyStockOpen=null;draw();toast(moveId?'Stock updated':'Stock saved')}).catch(e=>alert('Not saved: '+(e.message||e)));
+ p.then(()=>{dailyStockOpen=null;dateModal=false;draw();toast(moveId?'Stock updated':'Stock saved')}).catch(e=>alert('Not saved: '+(e.message||e)));
 }
 function delDailyStock(moveId){
- askDelete(()=>Store.deleteStockMove(moveId).then(()=>{dailyStockOpen=null;draw();toast('Stock entry deleted')}).catch(e=>alert('Not deleted: '+(e.message||e))));
+ askDelete(()=>Store.deleteStockMove(moveId).then(()=>{dailyStockOpen=null;dateModal=false;draw();toast('Stock entry deleted')}).catch(e=>alert('Not deleted: '+(e.message||e))));
 }
 function dailyStockView(st){
  const items=st.items.filter(i=>i.track_stock===1);
  const stockVal=sum(items,i=>Math.round(i.stock_qty*i.cost));
  const todayTxt=fmt(at(day(),0),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
  let html=`<div class="ds-sum"><div class="ds-top"><span class="ds-lbl">📦 Stock in hand (at cost)</span><span class="ds-val">${inr(stockVal)}</span></div><div class="ds-meta"><span>${items.length} ${items.length===1?'item':'items'} recording stock</span><span class="ds-date">📅 ${todayTxt}</span></div></div>`;
- if(!items.length)return html+`<div class="box"><p>No items are set to record stock. Add items in 🍽️ Items with "✅ Record in stock" turned on.</p></div>`;
+ if(!items.length)return html+`<div class="box"><p>No items are set to record stock. Add items in 🍽️ Menu Items with "✅ Record in stock" turned on.</p></div>`;
  const movesByItem={};
  (st.stock_moves||[]).forEach(m=>{if(m.type==='in'&&!m.cancelled)(movesByItem[m.item_id]=movesByItem[m.item_id]||[]).push(m)});
  const groupByDate=arr=>{
@@ -855,31 +879,38 @@ function dailyStockView(st){
   });
   return Object.values(map).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created_at-a.created_at));
  };
- html+=items.map(i=>{
-  const base=esc(iBase(i)),sellU=esc(oneU(iSell(i))),eqTxt=i.unit?` (= ${esc(stockSellTxt(i))})`:'';
-  const list=groupByDate(movesByItem[i.id]||[]);
-  const hist=list.length?`<div class="ds-hist"><small class="small" style="font-weight:700">Recent stock added</small>${list.slice(0,5).map(m=>`<div class="ds-ent"><span><b>+${qtyStr(m.qty)} ${base}</b> · ${inr(m.unit_cost)}/${esc(oneU(base))}<br><small>${fmtDate(m.date)} · Total ${inr(m.amount)}</small></span><button type="button" onclick="openDailyStock('${i.id}','${m.id}')">✏️ Edit</button></div>`).join('')}</div>`:'';
-  return `<div class="box acc-item">
-  <div class="row" style="border-bottom:0"><span><b>${esc(i.name)}</b><br><small><span class="${i.stock_qty>0?'green':'red'}" style="font-weight:700">Remaining stock: ${qtyStr(i.stock_qty)} ${base}${eqTxt}</span><br>Cost ${inr(i.cost)}/${esc(oneU(base))}${i.unit?` (${inr(soldCost(i))}/${sellU})`:''} · Sell ${inr(i.price)}/${sellU}</small></span><b class="${i.stock_qty>0?'green':'red'}">${qtyStr(i.stock_qty)} ${base}</b></div>
-  <button class="go" style="width:100%;margin-top:8px" onclick="openDailyStock('${i.id}')">+ Add stock</button>
-  ${hist}
+ const dsq=dsQ.trim().toLowerCase(),sorted=items.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{sensitivity:'base'})),shownCount=sorted.filter(i=>!dsq||String(i.name||'').toLowerCase().includes(dsq)).length;
+ html+=`<div class="ds-bar"><div class="ds-barhead"><span>📦 Find an item</span><span class="icount" id="dsCount">${dsq?shownCount+' of '+sorted.length+' items':'items '+sorted.length}</span></div>
+ <div class="sellsearch ds-search"><span aria-hidden="true">🔍</span><input id="dsQ" type="search" placeholder="Search ${sorted.length} items" value="${esc(dsQ)}" autocomplete="off" aria-label="Search stock items" oninput="dsSearch(this.value)"><button id="dsClear" type="button" aria-label="Clear search" style="${dsQ?'':'display:none'}" onclick="dsSearch('');const q=$('dsQ');if(q){q.value='';q.focus()}">×</button></div></div>
+ <div id="dsList">${sorted.map(i=>{
+  const base=esc(iBase(i)),baseOne=esc(oneU(iBase(i))),sellU=esc(oneU(iSell(i))),eqTxt=i.unit?` (= ${esc(stockSellTxt(i))})`:'';
+  const list=groupByDate(movesByItem[i.id]||[]),open=!!dsHist[i.id],nm=String(i.name||''),match=!dsq||nm.toLowerCase().includes(dsq);
+  const hist=open&&list.length?`<div class="ds-hist"><small class="ds-ht">Recent stock added</small>${list.slice(0,5).map(m=>`<div class="ds-ent"><span><b>+${qtyStr(m.qty)} ${base}</b> · ${inr(m.unit_cost)}/${baseOne}<br><small>${fmtDate(m.date)} · Total ${inr(m.amount)}</small></span><button type="button" onclick="openDailyStock('${i.id}','${m.id}')">✏️ Edit</button></div>`).join('')}</div>`:'';
+  return `<div class="box ds-item" data-name="${esc(nm.toLowerCase())}" style="${match?'':'display:none'}">
+   <div class="ds-rowo">
+    <div class="ds-info"><b class="ds-name">${esc(i.name)}</b><span class="ds-stock ${i.stock_qty>0?'green':'red'}">${qtyStr(i.stock_qty)} ${base} left${eqTxt}</span><small class="ds-cost">Cost ${inr(i.cost)}/${baseOne}${i.unit?` (${inr(soldCost(i))}/${sellU})`:''}${i.price>0?` · Sell ${inr(i.price)}/${sellU}`:' · Not for sale'}</small></div>
+    <div class="ds-acts"><button type="button" class="ds-add" onclick="openDailyStock('${i.id}')">+ Add stock</button>${list.length?`<button type="button" class="ds-histbtn" aria-expanded="${open}" onclick="toggleDsHist('${i.id}')">${open?'Hide ▴':'History ('+list.length+') ▾'}</button>`:''}</div>
+   </div>
+   ${hist}
   </div>`;
- }).join('');
+ }).join('')}<div class="box empty ds-empty" id="dsEmpty" style="${shownCount?'display:none':''}">No items match "${esc(dsQ.trim())}".</div></div>`;
  if(dailyStockOpen){
   const it=items.find(x=>x.id===dailyStockOpen.itemId);
   const rawMv=dailyStockOpen.moveId?(st.stock_moves||[]).find(m=>m.id===dailyStockOpen.moveId&&m.type==='in'&&!m.cancelled):null;
   const mv=rawMv?groupByDate((movesByItem[rawMv.item_id]||[]).filter(m=>m.date===rawMv.date))[0]:null;
   if(it){
    const base=esc(iBase(it)),isEdit=!!mv,eqTxt=it.unit?` (= ${esc(stockSellTxt(it))})`:'';
-   const qVal=mv?String(mv.qty):'',cVal=numInput(mv?mv.unit_cost:it.cost),dVal=mv?mv.date:day();
+   const qVal=dailyStockOpen.qty!==''?dailyStockOpen.qty:(mv?String(mv.qty):''),cVal=dailyStockOpen.cost!==''?dailyStockOpen.cost:numInput(mv?mv.unit_cost:it.cost),dVal=(dailyStockOpen.date&&/^\d{4}-\d{2}-\d{2}$/.test(dailyStockOpen.date))?dailyStockOpen.date:(mv&&mv.date?mv.date:day()),dObj=at(dVal,0);
    html+=`<div class="backdrop" onclick="if(event.target===this)closeDailyStock()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Daily stock"><div class="sheet-head"><b>${isEdit?'✏️ Edit stock':'+ Add stock'} · ${esc(it.name)}</b><button class="sheet-close" aria-label="Close" onclick="closeDailyStock()">×</button></div><div class="edit">
    <p class="small">Remaining stock: <b class="${it.stock_qty>0?'green':'red'}">${qtyStr(it.stock_qty)} ${base}${eqTxt}</b>${isEdit?' (updating adjusts this automatically)':''}</p>
-   <div class="two"><label>${isEdit?'Qty':'Add qty'} (${base})<input id="dsq" type="number" inputmode="decimal" step="any" min="0" placeholder="Qty" value="${esc(qVal)}"></label><label>Cost ₹ / ${base}<input id="dsc" type="number" inputmode="decimal" step="any" min="0" value="${esc(cVal)}"></label></div>
-   <label>Date<input id="dsd" type="date" value="${esc(dVal)}" max="${day()}"></label>
+   <div class="two"><label>${isEdit?'Qty':'Add qty'} (${base})<input id="dsq" type="number" inputmode="decimal" step="any" min="0" placeholder="Qty" value="${esc(qVal)}" oninput="if(dailyStockOpen)dailyStockOpen.qty=this.value"></label><label>Cost ₹ / ${base}<input id="dsc" type="number" inputmode="decimal" step="any" min="0" value="${esc(cVal)}" oninput="if(dailyStockOpen)dailyStockOpen.cost=this.value"></label></div>
+   <div class="date-field"><span class="df-cap">Stock date</span>
+    <button type="button" id="dsd" class="date-btn" onclick="openDailyStockDate()" aria-label="Stock date ${fmt(dObj,{day:'numeric',month:'long',year:'numeric'})}. Tap to change date"><span class="df-ico" aria-hidden="true">📅</span><span class="df-val"><b>${fmt(dObj,{day:'numeric',month:'short',year:'numeric'})}</b><small>${dVal===day()?'Today':fmt(dObj,{weekday:'long'})} · Tap to change</small></span><span class="df-arrow" aria-hidden="true">▾</span></button>
+   </div>
    <button class="go" style="width:100%" onclick="saveDailyStock()">${isEdit?'Update stock':'Save stock'}</button>
    ${isEdit?`<button class="del" style="width:100%;margin-top:6px" onclick="delDailyStock('${mv.id}',this)">🗑️ Delete entry</button>`:''}
    <button style="width:100%;margin-top:6px" onclick="closeDailyStock()">Cancel</button>
-   </div></div></div>`;
+   </div></div>${dateModal&&dateFor==='ds'?datePickerHtml(dVal,{mode:'ds'}):''}</div>`;
   }
  }
  return html;
